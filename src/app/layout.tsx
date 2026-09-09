@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { headers } from "next/headers";
 import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
@@ -42,7 +43,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full`}
     >
       <body className="flex min-h-full flex-col bg-ivory">
-        {isAdmin ? null : <SiteHeader />}
+        {isAdmin ? null : (
+          <Suspense fallback={null}>
+            <SiteHeader />
+          </Suspense>
+        )}
         <main className="flex-1">{children}</main>
         {isAdmin ? null : <SiteFooter />}
         <Toaster />

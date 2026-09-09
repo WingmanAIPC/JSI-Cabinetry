@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DoorThumb } from "@/components/door-thumb";
 import { VisualizerCta } from "@/components/visualizer-cta";
 import { catalog } from "@/data/catalog";
-import { constructionList, getStyleBySlug } from "@/lib/catalog";
+import { constructionList, getPublishedStyles, getStyleBySlug } from "@/lib/catalog";
+import { relatedFinishes } from "@/lib/collection-families";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -19,10 +21,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function StylePage({ params }: Props) {
   const { slug } = await params;
-  const style = await getStyleBySlug(slug);
+  const [style, styles] = await Promise.all([
+    getStyleBySlug(slug),
+    getPublishedStyles(),
+  ]);
   if (!style) notFound();
 
   const construction = constructionList(style);
+  const related = relatedFinishes(styles, style);
 
   return (
     <div className="bg-ivory">
@@ -31,7 +37,12 @@ export default async function StylePage({ params }: Props) {
           className="min-h-[70vh] bg-cover bg-center"
           style={{ backgroundImage: `url(${style.hero_image})` }}
         />
-        <div className="flex min-h-[70vh] flex-col justify-end bg-stone px-8 py-12 lg:px-12">
+        <div className="flex min-h-[70vh] flex-col justify-end bg-white px-8 py-12 lg:px-12">
+          <DoorThumb
+            src={style.door_image || ""}
+            slug={style.slug}
+            className="mb-8 aspect-[4/5] w-28 rounded-2xl border border-navy/8 sm:w-36"
+          />
           <p className="text-[11px] uppercase tracking-[0.24em] text-navy/50">
             {style.series} · {style.room}
           </p>
@@ -59,7 +70,7 @@ export default async function StylePage({ params }: Props) {
           </dl>
           <div className="mt-8 flex flex-wrap gap-2">
             <Link
-              href={`/visualizer?style=${style.slug}`}
+              href={`/visualizer?style=${style.slug}&go=1`}
               className="btn-solid"
             >
               Visualize this door
@@ -86,6 +97,30 @@ export default async function StylePage({ params }: Props) {
           </ul>
         </div>
       </section>
+      {related.length ? (
+        <section className="mx-auto max-w-6xl px-6 pb-16">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-navy/45">
+            Other {style.collection} {style.room === "bath" ? "vanities" : "finishes"}
+          </p>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {related.map((item) => (
+              <Link
+                key={item.slug}
+                href={`/collections/${item.slug}`}
+                className="rounded-2xl border border-navy/8 bg-white p-3 transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-navy/20"
+              >
+                <DoorThumb
+                  src={item.door_image || ""}
+                  slug={item.slug}
+                  className="aspect-[4/5] rounded-xl"
+                />
+                <p className="mt-3 font-heading text-lg text-navy">{item.name}</p>
+                <p className="text-xs font-medium text-navy/55">{item.finish}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
       <VisualizerCta style={style.room === "kitchen" ? style.slug : undefined} />
     </div>
   );

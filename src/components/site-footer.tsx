@@ -45,13 +45,13 @@ export function SiteFooter() {
           <p className="mt-6 text-sm text-ivory/70">
             485 Commerce Dr, Fall River, MA 02720
             <br />
-            <a href="tel:8002390036" className="hover:text-brass">
+            <a href="tel:8002390036" className="hover:text-white">
               800-239-0036
             </a>
             <br />
             <a
               href="mailto:CustomerService@JSICabinetry.com"
-              className="hover:text-brass"
+              className="hover:text-white"
             >
               CustomerService@JSICabinetry.com
             </a>
@@ -67,7 +67,7 @@ export function SiteFooter() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="text-sm text-ivory/80 hover:text-brass"
+                    className="text-sm text-ivory/80 hover:text-white"
                   >
                     {link.label}
                   </Link>

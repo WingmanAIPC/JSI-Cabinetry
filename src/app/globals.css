@@ -55,41 +55,41 @@
 
 :root {
   --navy: #0b1f3a;
-  --ivory: #f4efe6;
-  --stone: #e7e1d6;
+  --ivory: #f5f4f1;
+  --stone: #e8e7e3;
   --walnut: #6b4f3a;
-  --brass: #b08d57;
-  --background: #f4efe6;
+  --brass: #7a8490;
+  --background: #f5f4f1;
   --foreground: #0b1f3a;
-  --card: #fffaf3;
+  --card: #fafaf8;
   --card-foreground: #0b1f3a;
-  --popover: #fffaf3;
+  --popover: #fafaf8;
   --popover-foreground: #0b1f3a;
   --primary: #0b1f3a;
-  --primary-foreground: #f4efe6;
-  --secondary: #e7e1d6;
+  --primary-foreground: #f5f4f1;
+  --secondary: #e8e7e3;
   --secondary-foreground: #0b1f3a;
-  --muted: #ebe4d8;
+  --muted: #ecebe7;
   --muted-foreground: #5c6570;
-  --accent: #b08d57;
+  --accent: #7a8490;
   --accent-foreground: #0b1f3a;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #d8d0c4;
-  --input: #d8d0c4;
+  --border: #d5d4d0;
+  --input: #d5d4d0;
   --ring: #0b1f3a;
   --chart-1: #0b1f3a;
-  --chart-2: #b08d57;
+  --chart-2: #7a8490;
   --chart-3: #6b4f3a;
   --chart-4: #7a8796;
-  --chart-5: #e7e1d6;
+  --chart-5: #e8e7e3;
   --radius: 0.75rem;
-  --sidebar: #fffaf3;
+  --sidebar: #fafaf8;
   --sidebar-foreground: #0b1f3a;
   --sidebar-primary: #0b1f3a;
-  --sidebar-primary-foreground: #f4efe6;
-  --sidebar-accent: #e7e1d6;
+  --sidebar-primary-foreground: #f5f4f1;
+  --sidebar-accent: #e8e7e3;
   --sidebar-accent-foreground: #0b1f3a;
-  --sidebar-border: #d8d0c4;
+  --sidebar-border: #d5d4d0;
   --sidebar-ring: #0b1f3a;
 }
 
@@ -113,7 +113,7 @@
 }
 
 @utility btn-solid {
-  @apply inline-flex items-center justify-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold tracking-wide text-ivory shadow-[0_6px_16px_rgba(11,31,58,0.16)] transition-[transform,background-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-brass hover:text-navy hover:shadow-[0_12px_24px_rgba(11,31,58,0.22)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  @apply inline-flex items-center justify-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold tracking-wide text-ivory shadow-[0_6px_16px_rgba(11,31,58,0.16)] transition-[transform,background-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[#152a47] hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.28)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
 }
 
 @utility btn-outline {

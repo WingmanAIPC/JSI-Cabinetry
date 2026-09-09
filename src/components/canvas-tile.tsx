@@ -45,7 +45,7 @@ export function CanvasTile({
         className={cn(
           "absolute inset-0",
           light
-            ? "bg-gradient-to-t from-ivory via-ivory/70 to-ivory/25"
+            ? "bg-gradient-to-t from-white via-white/55 to-white/10"
             : "bg-gradient-to-t from-navy via-navy/70 to-navy/25",
         )}
       />
@@ -53,7 +53,7 @@ export function CanvasTile({
         className={cn(
           "pointer-events-none absolute inset-x-0 bottom-0 h-[62%]",
           light
-            ? "bg-gradient-to-t from-ivory/95 via-ivory/40 to-transparent"
+            ? "bg-gradient-to-t from-white/95 via-white/35 to-transparent"
             : "bg-gradient-to-t from-navy/95 via-navy/45 to-transparent",
         )}
       />
@@ -63,7 +63,7 @@ export function CanvasTile({
             className={cn(
               "mb-2 text-[11px] font-semibold uppercase tracking-[0.28em]",
               light
-                ? "text-navy [text-shadow:0_1px_10px_rgba(244,239,230,0.9)]"
+                ? "text-navy [text-shadow:0_1px_10px_rgba(255,255,255,0.9)]"
                 : "text-ivory [text-shadow:0_1px_10px_rgba(11,31,58,0.55)]",
             )}
           >
@@ -74,7 +74,7 @@ export function CanvasTile({
           className={cn(
             "font-heading text-3xl font-semibold tracking-tight sm:text-4xl md:text-[2.7rem]",
             light
-              ? "text-navy [text-shadow:0_2px_18px_rgba(244,239,230,0.95)]"
+              ? "text-navy [text-shadow:0_2px_18px_rgba(255,255,255,0.95)]"
               : "text-ivory [text-shadow:0_2px_18px_rgba(11,31,58,0.65)]",
           )}
         >
@@ -84,7 +84,7 @@ export function CanvasTile({
           className={cn(
             "mt-3 max-w-md text-[16px] font-medium leading-relaxed",
             light
-              ? "text-navy [text-shadow:0_1px_12px_rgba(244,239,230,0.95)]"
+              ? "text-navy [text-shadow:0_1px_12px_rgba(255,255,255,0.95)]"
               : "text-ivory [text-shadow:0_1px_12px_rgba(11,31,58,0.6)]",
           )}
         >
@@ -97,8 +97,8 @@ export function CanvasTile({
               className={cn(
                 ctaMotion,
                 light
-                  ? "bg-navy text-ivory shadow-[0_8px_20px_rgba(11,31,58,0.18)] hover:bg-brass hover:text-navy hover:shadow-[0_14px_28px_rgba(11,31,58,0.22)]"
-                  : "bg-ivory text-navy shadow-[0_8px_20px_rgba(11,31,58,0.22)] hover:bg-brass hover:text-navy hover:shadow-[0_14px_28px_rgba(11,31,58,0.22)]",
+                  ? "bg-navy text-ivory shadow-[0_8px_20px_rgba(11,31,58,0.18)] hover:bg-[#152a47] hover:text-ivory hover:shadow-[0_14px_28px_rgba(11,31,58,0.28)]"
+                  : "bg-ivory text-navy shadow-[0_8px_20px_rgba(11,31,58,0.22)] hover:bg-white hover:shadow-[0_14px_28px_rgba(11,31,58,0.28)]",
               )}
             >
               {primary.label}

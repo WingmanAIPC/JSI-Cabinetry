@@ -1,19 +1,11 @@
 import { CanvasGrid, CanvasTile } from "@/components/canvas-tile";
+import { HomeHero } from "@/components/home-hero";
 
 export default function HomePage() {
   return (
     <div className="bg-ivory">
+      <HomeHero />
       <CanvasGrid>
-        <CanvasTile
-          className="md:col-span-6"
-          minHeight="min-h-[78vh] md:min-h-[86vh]"
-          image="/images/home/hero.jpg"
-          eyebrow="JSI Cabinetry"
-          title="Better kitchens start here."
-          subtitle="All-wood construction. High-end impression. Ships in 5–7 days."
-          primary={{ href: "/visualizer", label: "See your kitchen" }}
-          secondary={{ href: "/collections", label: "Browse collections" }}
-        />
         <CanvasTile
           image="/images/home/amesbury.jpg"
           eyebrow="Featured"
@@ -27,7 +19,7 @@ export default function HomePage() {
           image="/images/home/visualizer.jpg"
           eyebrow="New"
           title="Picture it in your kitchen."
-          subtitle="Upload a photo, pick a JSI door, and generate two or three renovations."
+          subtitle="Photograph your kitchen, try up to three doors, and send the favorite to a dealer."
           primary={{ href: "/visualizer", label: "Open visualizer" }}
           secondary={{ href: "/inspiration", label: "Get inspired" }}
         />

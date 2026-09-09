@@ -33,14 +33,14 @@ export function WhyJsiProof() {
     <section className="relative overflow-hidden border-t border-navy/10 bg-ivory">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brass/55 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-navy/20 to-transparent"
       />
       <div className="mx-auto max-w-6xl px-6 py-24 md:py-32">
         <div className="mx-auto max-w-[40rem] text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-navy/45">
             The difference
           </p>
-          <span className="mx-auto mt-4 block h-px w-10 bg-brass/75" />
+          <span className="mx-auto mt-4 block h-px w-10 bg-navy/25" />
           <h2 className="mt-6 font-heading text-4xl font-semibold tracking-tight text-navy md:text-[2.75rem] md:leading-[1.15]">
             Spend the savings on the range, the stone, the lighting.
           </h2>
@@ -67,7 +67,7 @@ export function WhyJsiProof() {
                   )}
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex size-12 items-center justify-center rounded-full border-[1.5px] border-brass bg-ivory text-navy transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:bg-navy group-hover:text-ivory">
+                    <div className="flex size-12 items-center justify-center rounded-full border-[1.5px] border-navy/20 bg-ivory text-navy transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:border-navy group-hover:bg-navy group-hover:text-ivory">
                       <Icon className="size-5" strokeWidth={1.6} />
                     </div>
                     <span className="font-heading text-sm tabular-nums tracking-[0.18em] text-navy/25">
