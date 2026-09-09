@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { VisualizerCta } from "@/components/visualizer-cta";
 import { getPublishedStyles } from "@/lib/catalog";
 
 export const metadata: Metadata = { title: "Collections" };
@@ -21,6 +22,9 @@ export default async function CollectionsPage() {
           Designer and Premier kitchens and baths, plus an accent program for
           islands and statement pieces. Pricing lives with your dealer.
         </p>
+        <Link href="/visualizer" className="btn-solid mt-8">
+          See a door in your kitchen
+        </Link>
       </section>
       {groups.map((group) => {
         const items = styles.filter((style) => style.series === group);
@@ -59,6 +63,7 @@ export default async function CollectionsPage() {
           </section>
         );
       })}
+      <VisualizerCta />
     </div>
   );
 }

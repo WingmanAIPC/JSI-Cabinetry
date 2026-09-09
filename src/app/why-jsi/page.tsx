@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { CanvasGrid, CanvasTile } from "@/components/canvas-tile";
+import { VisualizerCta } from "@/components/visualizer-cta";
+import { WhyJsiProof } from "@/components/why-jsi-proof";
 
 export const metadata: Metadata = { title: "Why JSI" };
 
@@ -46,28 +48,8 @@ export default function WhyJsiPage() {
           primary={{ href: "/find-a-dealer", label: "Find yours" }}
         />
       </CanvasGrid>
-      <section className="mx-auto max-w-3xl px-6 py-20 text-center">
-        <p className="font-heading text-3xl text-navy md:text-4xl">
-          Spend the savings on the range, the stone, the lighting.
-        </p>
-        <p className="mt-6 text-lg leading-relaxed text-navy/70">
-          Cabinets are the largest visible decision in a kitchen — they don’t
-          have to be the most expensive one. JSI is sold through independent
-          kitchen and bath dealers across the country.
-        </p>
-        <ul className="mt-10 grid gap-4 text-left text-navy/80 sm:grid-cols-2">
-          {[
-            "Solid wood frames and plywood boxes",
-            "Dovetail drawers, soft-close hardware",
-            "Designer, Premier, and Accent programs",
-            "RTA or assembled, kitchen-at-a-time minimums",
-          ].map((item) => (
-            <li key={item} className="rounded-2xl bg-stone px-5 py-4">
-              {item}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <WhyJsiProof />
+      <VisualizerCta />
     </div>
   );
 }

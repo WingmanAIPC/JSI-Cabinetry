@@ -62,7 +62,7 @@ export function LeadForm({
           <Input id="phone" name="phone" className="mt-1.5 bg-white" />
         </div>
         <div>
-          <Label htmlFor="zip">ZIP</Label>
+          <Label htmlFor="zip">{sessionId ? "ZIP (routes you to a dealer)" : "ZIP"}</Label>
           <Input id="zip" name="zip" className="mt-1.5 bg-white" />
         </div>
       </div>
@@ -91,9 +91,13 @@ export function LeadForm({
       <Button
         type="submit"
         disabled={status === "saving"}
-        className="rounded-full bg-navy text-ivory"
+        className="rounded-full"
       >
-        {status === "saving" ? "Sending…" : "Send"}
+        {status === "saving"
+          ? "Sending…"
+          : sessionId
+            ? "Send this kitchen to a dealer"
+            : "Send"}
       </Button>
       {status === "error" ? (
         <p className="text-sm text-destructive">Something went wrong. Try again.</p>

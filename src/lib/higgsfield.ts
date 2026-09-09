@@ -3,7 +3,14 @@ import { config, higgsfield } from "@higgsfield/client/v2";
 const MODEL = process.env.HF_IMAGE_MODEL || "nano_banana_2";
 
 function credentials() {
-  return process.env.HF_CREDENTIALS || undefined;
+  const combined = process.env.HF_CREDENTIALS?.trim();
+  if (combined?.includes(":")) return combined;
+
+  const keyId = process.env.HF_API_KEY?.trim();
+  const secret = process.env.HF_API_SECRET?.trim();
+  if (keyId && secret) return `${keyId}:${secret}`;
+
+  return undefined;
 }
 
 export function higgsfieldConfigured() {

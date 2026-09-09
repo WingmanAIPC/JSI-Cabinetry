@@ -32,13 +32,27 @@ export default async function SharedVisualizerPage({
   return (
     <div className="bg-ivory pb-16">
       <div className="px-6 pt-12 text-center">
-        <h1 className="font-heading text-4xl">Your JSI kitchen</h1>
-        <Link href="/visualizer" className="mt-3 inline-block text-sm text-navy/60">
-          Create another
-        </Link>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-navy/45">
+          Saved design
+        </p>
+        <h1 className="mt-2 font-heading text-4xl font-semibold">Your JSI kitchen</h1>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <Link href="/visualizer" className="btn-solid">
+            Create another
+          </Link>
+          <Link href="/find-a-dealer" className="btn-outline">
+            Find a dealer
+          </Link>
+        </div>
       </div>
       <SharedDesign sourceUrl={session.source_url} outputs={session.outputs || []} />
-      <div className="mx-auto max-w-lg px-6 pt-8">
+      <div className="mx-auto max-w-lg px-6 pt-10">
+        <h2 className="mb-2 text-center font-heading text-3xl font-semibold">
+          Send this kitchen to a dealer
+        </h2>
+        <p className="mb-6 text-center text-sm font-medium text-navy/65">
+          ZIP routes you to the right showroom.
+        </p>
         <LeadForm type="homeowner" sessionId={id} />
       </div>
     </div>

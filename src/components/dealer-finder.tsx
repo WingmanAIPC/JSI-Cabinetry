@@ -38,7 +38,7 @@ export function DealerFinder({ dealers }: { dealers: Dealer[] }) {
           placeholder="Enter ZIP"
           className="bg-white"
         />
-        <Button type="submit" className="rounded-full bg-navy text-ivory">
+        <Button type="submit" className="rounded-full px-5">
           Find
         </Button>
       </form>

@@ -26,7 +26,7 @@ export default async function AdminGalleryPage() {
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="published" defaultChecked /> Published
         </label>
-        <button className="rounded-full bg-navy px-4 py-2 text-sm text-ivory">Add item</button>
+        <button className="btn-solid px-4 py-2 text-sm">Add item</button>
       </form>
       <div className="mt-8 grid gap-4 sm:grid-cols-2">
         {(data || []).map((item) => (

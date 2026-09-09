@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { VisualizerCta } from "@/components/visualizer-cta";
 import { catalog } from "@/data/catalog";
 import { constructionList, getStyleBySlug } from "@/lib/catalog";
 
@@ -59,14 +60,11 @@ export default async function StylePage({ params }: Props) {
           <div className="mt-8 flex flex-wrap gap-2">
             <Link
               href={`/visualizer?style=${style.slug}`}
-              className="rounded-full bg-navy px-5 py-2 text-sm text-ivory"
+              className="btn-solid"
             >
               Visualize this door
             </Link>
-            <Link
-              href="/find-a-dealer"
-              className="rounded-full border border-navy/25 px-5 py-2 text-sm"
-            >
+            <Link href="/find-a-dealer" className="btn-outline">
               Find a dealer
             </Link>
           </div>
@@ -88,6 +86,7 @@ export default async function StylePage({ params }: Props) {
           </ul>
         </div>
       </section>
+      <VisualizerCta style={style.room === "kitchen" ? style.slug : undefined} />
     </div>
   );
 }

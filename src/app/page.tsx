@@ -10,7 +10,7 @@ export default function HomePage() {
           image="/images/home/hero.jpg"
           eyebrow="JSI Cabinetry"
           title="Better kitchens start here."
-          subtitle="All-wood construction. High-end impression. Up to half the cost of custom — in 5–7 days."
+          subtitle="All-wood construction. High-end impression. Ships in 5–7 days."
           primary={{ href: "/visualizer", label: "See your kitchen" }}
           secondary={{ href: "/collections", label: "Browse collections" }}
         />

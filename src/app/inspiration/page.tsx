@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { VisualizerCta } from "@/components/visualizer-cta";
 import { getGalleryItems, getPublishedStyles } from "@/lib/catalog";
 
 export const metadata: Metadata = { title: "Cabinspiration" };
@@ -48,6 +49,16 @@ export default async function InspirationPage({
           Cabinspiration
         </p>
         <h1 className="mt-3 font-heading text-4xl md:text-5xl">Rooms, not renders.</h1>
+        <p className="mx-auto mt-4 max-w-xl text-navy/70">
+          Real millwork in real kitchens. When you find a door, drop it onto
+          your own photo.
+        </p>
+        <Link
+          href={style ? `/visualizer?style=${style}` : "/visualizer"}
+          className="btn-solid mt-6"
+        >
+          See a door in your kitchen
+        </Link>
         <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm">
           {[
             { href: "/inspiration", label: "All" },
@@ -102,6 +113,7 @@ export default async function InspirationPage({
           </Link>
         ))}
       </div>
+      <VisualizerCta style={style} />
     </div>
   );
 }

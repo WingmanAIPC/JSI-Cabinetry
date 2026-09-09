@@ -53,7 +53,7 @@ export default function AdminLoginPage() {
           />
         </div>
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
-        <Button className="rounded-full bg-navy text-ivory">
+        <Button className="rounded-full">
           {mode === "in" ? "Sign in" : "Create account"}
         </Button>
       </form>

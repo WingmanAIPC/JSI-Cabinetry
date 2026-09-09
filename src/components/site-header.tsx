@@ -46,7 +46,7 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-[13px] font-medium tracking-wide text-navy/80 transition-colors hover:text-navy"
+              className="text-[13px] font-semibold tracking-wide text-navy transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-brass"
             >
               {link.label}
             </Link>
@@ -55,11 +55,11 @@ export function SiteHeader() {
         <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/become-a-dealer"
-            className="text-[13px] text-navy/70 hover:text-navy"
+            className="text-[13px] font-semibold text-navy/80 transition-colors duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-navy"
           >
             Become a dealer
           </Link>
-          <Button asChild className="rounded-full bg-navy px-4 text-ivory hover:bg-navy/90">
+          <Button asChild className="rounded-full px-4">
             <Link href="/visualizer">See your kitchen</Link>
           </Button>
         </div>
@@ -88,7 +88,7 @@ export function SiteHeader() {
               <Link href="/become-a-dealer" className="pt-4 text-navy/70">
                 Become a dealer
               </Link>
-              <Button asChild className="mt-2 rounded-full bg-navy text-ivory">
+              <Button asChild className="mt-2 rounded-full">
                 <Link href="/visualizer">See your kitchen</Link>
               </Button>
             </div>

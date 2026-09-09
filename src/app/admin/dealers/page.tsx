@@ -25,7 +25,7 @@ export default async function AdminDealersPage() {
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="active" defaultChecked /> Active
         </label>
-        <button className="rounded-full bg-navy px-4 py-2 text-sm text-ivory">Add dealer</button>
+        <button className="btn-solid px-4 py-2 text-sm">Add dealer</button>
       </form>
       <ul className="mt-8 space-y-4">
         {(data || []).map((dealer) => (
