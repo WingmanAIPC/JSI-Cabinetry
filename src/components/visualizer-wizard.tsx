@@ -281,15 +281,15 @@ export function VisualizerWizard({
             />
           </label>
           <div className="flex flex-col justify-center rounded-[2rem] bg-white px-7 py-10">
-            <p className="font-heading text-3xl">A real photo. Real doors.</p>
+            <p className="font-heading text-3xl">Take a picture of your Kitchen</p>
             <ul className="mt-6 space-y-4 text-sm font-medium text-navy/70">
               <li className="border-b border-navy/8 pb-4">
                 Stand back so the island or the full run is in frame.
               </li>
               <li className="border-b border-navy/8 pb-4">
-                Daylight is better than a flash. We’ll keep your layout.
+                Daylight is better than a flash.
               </li>
-              <li>Then pick one to three doors from a family — not duplicates.</li>
+              <li>Then pick one to three doors from a family.</li>
             </ul>
             <div className="mt-8 flex flex-col gap-2">
               <Button
@@ -322,7 +322,7 @@ export function VisualizerWizard({
       ) : null}
 
       {phase === "doors" ? (
-        <div className="relative mx-auto max-w-6xl px-4 py-8 pb-32 lg:pb-12">
+        <div className="relative mx-auto max-w-6xl px-4 py-8 pb-32">
           <div className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="font-heading text-3xl">Pick 1 to 3 doors.</p>
@@ -401,11 +401,10 @@ export function VisualizerWizard({
             ))}
           </div>
 
-          {error ? (
-            <p className="mt-6 text-sm text-destructive">{error}</p>
-          ) : null}
-
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-navy/10 bg-ivory/92 px-4 py-3 backdrop-blur md:static md:mt-10 md:border-0 md:bg-transparent md:px-0">
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-navy/10 bg-ivory/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
+            {error ? (
+              <p className="mx-auto mb-2 max-w-6xl text-sm text-destructive">{error}</p>
+            ) : null}
             <div className="mx-auto flex max-w-6xl gap-2">
               <Button
                 variant="outline"
@@ -505,8 +504,8 @@ export function VisualizerWizard({
           </div>
           {!live ? (
             <p className="mx-auto mt-8 max-w-md px-6 text-center text-xs text-navy/40">
-              Live generation uses catalog previews until Cloud API keys are
-              added on the server.
+              Live generation uses catalog previews until an OpenRouter or
+              Higgsfield key is added on the server.
             </p>
           ) : null}
         </div>

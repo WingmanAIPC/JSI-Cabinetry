@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { VisualizerWizard } from "@/components/visualizer-wizard";
 import { getPublishedStyles } from "@/lib/catalog";
-import { higgsfieldConfigured } from "@/lib/higgsfield";
+import { visualizerConfigured } from "@/lib/visualizer-ai";
 
 export const metadata: Metadata = { title: "Visualizer" };
 
@@ -16,7 +16,7 @@ export default async function VisualizerPage({
     <VisualizerWizard
       styles={styles}
       initialStyle={style}
-      live={higgsfieldConfigured()}
+      live={visualizerConfigured()}
       autoStart={Boolean(go || style)}
     />
   );

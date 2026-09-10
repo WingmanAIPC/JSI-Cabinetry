@@ -1,20 +1,45 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { catalog } from "@/data/catalog";
-import { generateKitchenRenovation } from "@/lib/higgsfield";
+import {
+  generateKitchenRenovation,
+  visualizerConfigured,
+  visualizerErrorMessage,
+} from "@/lib/visualizer-ai";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 300;
 
 function hashIp(ip: string) {
   return createHash("sha256").update(ip).digest("hex").slice(0, 24);
 }
 
-function publicOrigin(req: NextRequest) {
-  const proto = req.headers.get("x-forwarded-proto") || "http";
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
-  return `${proto}://${host}`;
+function isPublicHttps(url: string) {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === "https:" &&
+      !["localhost", "127.0.0.1", "::1"].includes(parsed.hostname)
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function persistBuffer(
+  supabase: ReturnType<typeof createServiceClient>,
+  buffer: Buffer,
+  path: string,
+  contentType: string,
+) {
+  const { error } = await supabase.storage
+    .from("visualizer")
+    .upload(path, buffer, { contentType, upsert: true });
+  if (error) throw error;
+  return supabase.storage.from("visualizer").getPublicUrl(path).data.publicUrl;
 }
 
 async function persistRemoteImage(
@@ -27,15 +52,20 @@ async function persistRemoteImage(
     const res = await fetch(url);
     if (!res.ok) return url;
     const buffer = Buffer.from(await res.arrayBuffer());
-    const path = `outputs/${key}.jpg`;
-    const { error } = await supabase.storage
-      .from("visualizer")
-      .upload(path, buffer, { contentType: "image/jpeg", upsert: true });
-    if (error) return url;
-    return supabase.storage.from("visualizer").getPublicUrl(path).data.publicUrl;
+    return persistBuffer(
+      supabase,
+      buffer,
+      `outputs/${key}.jpg`,
+      "image/jpeg",
+    );
   } catch {
     return url;
   }
+}
+
+async function doorBuffer(slug: string) {
+  const path = join(process.cwd(), "public/images/catalog", `${slug}-door.jpg`);
+  return readFile(path);
 }
 
 export async function POST(req: NextRequest) {
@@ -72,18 +102,31 @@ export async function POST(req: NextRequest) {
   }
 
   const supabase = createServiceClient();
-  const origin = publicOrigin(req);
   const ext = photo.name.split(".").pop()?.toLowerCase() || "jpg";
   const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
   const path = `sources/${crypto.randomUUID()}.${safeExt}`;
   const buffer = Buffer.from(await photo.arrayBuffer());
-  const { error: uploadError } = await supabase.storage
-    .from("visualizer")
-    .upload(path, buffer, { contentType: photo.type || "image/jpeg", upsert: true });
 
-  let sourceUrl = `${origin}/images/home/hero.jpg`;
-  if (!uploadError) {
-    sourceUrl = supabase.storage.from("visualizer").getPublicUrl(path).data.publicUrl;
+  let sourceUrl = "";
+  try {
+    sourceUrl = await persistBuffer(
+      supabase,
+      buffer,
+      path,
+      photo.type || "image/jpeg",
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Could not store the kitchen photo." },
+      { status: 500 },
+    );
+  }
+
+  if (visualizerConfigured() && !isPublicHttps(sourceUrl)) {
+    return NextResponse.json(
+      { error: "Kitchen photo must be stored at a public HTTPS URL." },
+      { status: 500 },
+    );
   }
 
   const { data: started, error: startError } = await supabase.rpc(
@@ -108,22 +151,44 @@ export async function POST(req: NextRequest) {
   }
 
   const session = started as { id: string; share_id: string };
+  const live = visualizerConfigured();
 
   const jobs = slugs.map(async (slug) => {
     const style = catalog.find((item) => item.slug === slug);
     if (!style) return null;
-    const styleRef = `${origin}/images/catalog/${style.slug}-door.jpg`;
-    const fallback = `${origin}/images/catalog/${style.slug}-hero.jpg`;
+
+    if (!live) {
+      return {
+        styleId: style.slug,
+        styleName: style.name,
+        url: `/images/catalog/${style.slug}-hero.jpg`,
+        preview: true,
+        requestId: null as string | null,
+        failed: false,
+      };
+    }
+
     try {
+      const doorUrl = await persistBuffer(
+        supabase,
+        await doorBuffer(style.slug),
+        `refs/${session.id}/${style.slug}-door.jpg`,
+        "image/jpeg",
+      );
       const generated = await generateKitchenRenovation({
         kitchenImageUrl: sourceUrl,
-        styleReferenceUrl: styleRef,
+        styleReferenceUrl: doorUrl,
         styleName: style.name,
         finish: style.finish,
         doorStyle: style.doorStyle,
       });
-      const url = generated.preview
-        ? fallback
+      const url = generated.bytes
+        ? await persistBuffer(
+            supabase,
+            generated.bytes,
+            `outputs/${session.id}-${style.slug}.jpg`,
+            "image/jpeg",
+          )
         : await persistRemoteImage(
             supabase,
             generated.url,
@@ -133,7 +198,7 @@ export async function POST(req: NextRequest) {
         styleId: style.slug,
         styleName: style.name,
         url,
-        preview: generated.preview,
+        preview: false,
         requestId: generated.requestId,
         failed: false,
       };
@@ -141,11 +206,11 @@ export async function POST(req: NextRequest) {
       return {
         styleId: style.slug,
         styleName: style.name,
-        url: fallback,
-        preview: true,
+        url: "",
+        preview: false,
         requestId: null as string | null,
         failed: true,
-        error: (error as Error).message,
+        error: visualizerErrorMessage(error),
       };
     }
   });
@@ -153,10 +218,11 @@ export async function POST(req: NextRequest) {
   const outputs = (await Promise.all(jobs)).filter(
     (item): item is NonNullable<typeof item> => Boolean(item),
   );
-  const requestIds = outputs
+  const successful = outputs.filter((item) => !item.failed && item.url);
+  const requestIds = successful
     .map((item) => item.requestId)
     .filter((id): id is string => Boolean(id));
-  const status = outputs.some((item) => !item.failed && !item.preview)
+  const status = successful.length
     ? "ready"
     : outputs.every((item) => item.failed)
       ? "failed"
@@ -164,17 +230,24 @@ export async function POST(req: NextRequest) {
 
   await supabase.rpc("finalize_visualizer_session", {
     p_id: session.id,
-    p_outputs: outputs,
+    p_outputs: successful,
     p_request_ids: requestIds,
     p_status: status,
     p_source_url: sourceUrl,
   });
 
+  if (!successful.length) {
+    const message =
+      outputs.find((item) => item.error)?.error ||
+      "Could not render this kitchen. Try another photo.";
+    return NextResponse.json({ error: message }, { status: 502 });
+  }
+
   const response = NextResponse.json({
     shareId: session.share_id,
     sourceUrl,
-    outputs,
-    preview: outputs.some((item) => item.preview),
+    outputs: successful,
+    preview: successful.some((item) => item.preview),
   });
   response.cookies.set("jsi_viz", String(sessionCount + 1), {
     httpOnly: true,
