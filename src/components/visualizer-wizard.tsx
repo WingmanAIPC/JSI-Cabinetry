@@ -170,12 +170,11 @@ export function VisualizerWizard({
           <p className="text-[12px] font-semibold uppercase tracking-[0.32em] text-ivory/70">
             Kitchen visualizer
           </p>
-          <h1 className="mt-5 max-w-4xl font-heading text-5xl font-semibold tracking-tight text-ivory [text-shadow:0_8px_40px_rgba(11,31,58,0.45)] sm:text-6xl md:text-7xl">
-            Snap the room. Change the doors.
+          <h1 className="mt-5 max-w-full font-heading text-[clamp(1.85rem,5.6vw,4.5rem)] font-semibold tracking-tight text-ivory [text-shadow:0_8px_40px_rgba(11,31,58,0.45)] sm:whitespace-nowrap">
+            Picture your dream kitchen
           </h1>
           <p className="mt-6 max-w-xl text-base font-medium text-ivory/85 md:text-lg">
-            Photograph your kitchen, try up to three JSI styles, and send the
-            favorite to a dealer.
+            Photograph your kitchen, and try our cabinets for free
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <button
