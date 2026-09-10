@@ -37,8 +37,36 @@ export function openrouterErrorMessage(error: unknown) {
   return "Kitchen rendering failed. Try another photo or door.";
 }
 
+function openrouterFailureMessage(raw: string, status: number) {
+  try {
+    const parsed = JSON.parse(raw) as {
+      error?: { message?: string | { message?: string }[] };
+      message?: string;
+    };
+    const message = parsed.error?.message ?? parsed.message;
+    if (typeof message === "string" && message.trim()) return message;
+    if (Array.isArray(message)) {
+      const first = message.find((item) => item?.message)?.message;
+      if (first) return first;
+    }
+  } catch {
+    /* keep fallback */
+  }
+  if (raw.trim().startsWith("[")) {
+    return "OpenRouter rejected the kitchen or door photo. Try another image.";
+  }
+  return raw.slice(0, 280) || `OpenRouter request failed (${status}).`;
+}
+
+function referenceImage(url: string) {
+  return {
+    type: "image_url" as const,
+    image_url: { url },
+  };
+}
+
 function referencesFromUrls(kitchenUrl: string, doorUrl: string) {
-  return [kitchenUrl, doorUrl];
+  return [referenceImage(kitchenUrl), referenceImage(doorUrl)];
 }
 
 function extractImage(payload: {
@@ -98,14 +126,7 @@ async function generateOnce(input: {
     if (res.status === 401) {
       throw new Error("OpenRouter rejected the API key.");
     }
-    let detail = raw.slice(0, 280);
-    try {
-      const parsed = JSON.parse(raw) as { error?: { message?: string } };
-      if (parsed.error?.message) detail = parsed.error.message;
-    } catch {
-      /* keep raw */
-    }
-    throw new Error(detail || `OpenRouter request failed (${res.status}).`);
+    throw new Error(openrouterFailureMessage(raw, res.status));
   }
 
   const payload = JSON.parse(raw) as {

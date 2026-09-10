@@ -123,3 +123,137 @@
 @utility btn-outline {
   @apply inline-flex items-center justify-center gap-2 rounded-full border border-navy/55 bg-transparent px-5 py-2.5 text-sm font-semibold tracking-wide text-navy transition-[transform,background-color,border-color,color,box-shadow] duration-1000 ease-in-out hover:-translate-y-0.5 hover:border-navy hover:bg-navy hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.2)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
 }
+
+@keyframes viz-door-left {
+  0%,
+  18% {
+    transform: perspective(420px) rotateY(0deg);
+  }
+  42%,
+  58% {
+    transform: perspective(420px) rotateY(-72deg);
+  }
+  82%,
+  100% {
+    transform: perspective(420px) rotateY(0deg);
+  }
+}
+
+@keyframes viz-door-right {
+  0%,
+  18% {
+    transform: perspective(420px) rotateY(0deg);
+  }
+  42%,
+  58% {
+    transform: perspective(420px) rotateY(72deg);
+  }
+  82%,
+  100% {
+    transform: perspective(420px) rotateY(0deg);
+  }
+}
+
+@keyframes viz-cabinet-lift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes viz-copy-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.viz-cabinet {
+  width: 6.75rem;
+  height: 7.5rem;
+  perspective: 640px;
+  animation: viz-cabinet-lift 2.8s ease-in-out infinite;
+}
+
+.viz-loading-copy {
+  animation: viz-copy-in 0.45s ease-out both;
+}
+
+.viz-cabinet-case {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  border: 1.5px solid rgba(245, 244, 241, 0.42);
+  background: linear-gradient(
+    180deg,
+    rgba(245, 244, 241, 0.16),
+    rgba(245, 244, 241, 0.06)
+  );
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.28);
+}
+
+.viz-cabinet-interior {
+  position: absolute;
+  inset: 0.45rem;
+  border-radius: 0.45rem;
+  background:
+    linear-gradient(180deg, rgba(107, 79, 58, 0.55), rgba(11, 31, 58, 0.35)),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 11px,
+      rgba(245, 244, 241, 0.08) 11px,
+      rgba(245, 244, 241, 0.08) 12px
+    );
+}
+
+.viz-cabinet-door {
+  position: absolute;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: calc(50% - 0.48rem);
+  border-radius: 0.4rem;
+  background: linear-gradient(180deg, #f7f6f3, #e8e7e3);
+  box-shadow: inset 0 0 0 1px rgba(11, 31, 58, 0.08);
+  transform-style: preserve-3d;
+}
+
+.viz-cabinet-door.left {
+  left: 0.4rem;
+  transform-origin: left center;
+  animation: viz-door-left 3.4s ease-in-out infinite;
+}
+
+.viz-cabinet-door.right {
+  right: 0.4rem;
+  transform-origin: right center;
+  animation: viz-door-right 3.4s ease-in-out infinite;
+}
+
+.viz-cabinet-knob {
+  position: absolute;
+  top: 50%;
+  width: 0.38rem;
+  height: 0.38rem;
+  border-radius: 999px;
+  background: #7a8490;
+  box-shadow: 0 0 0 1px rgba(11, 31, 58, 0.12);
+  transform: translateY(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viz-cabinet,
+  .viz-cabinet-door.left,
+  .viz-cabinet-door.right,
+  .viz-loading-copy {
+    animation: none;
+  }
+}

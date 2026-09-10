@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Copy, ImageUp, LoaderCircle } from "lucide-react";
+import { Check, Copy, ImageUp } from "lucide-react";
 import type { DbStyle } from "@/lib/catalog";
 import {
   familyFinishes,
@@ -13,6 +13,7 @@ import { BeforeAfter } from "@/components/before-after";
 import { DoorThumb } from "@/components/door-thumb";
 import { LeadForm } from "@/components/lead-form";
 import { LoopingVideo } from "@/components/looping-video";
+import { VisualizerLoading } from "@/components/visualizer-loading";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -420,7 +421,7 @@ export function VisualizerWizard({
                 onClick={generate}
               >
                   {busy
-                  ? "Rendering…"
+                  ? "Working on it…"
                   : selected.length
                     ? `See ${selected.length} style${selected.length === 1 ? "" : "s"} on my kitchen`
                     : "See it on my kitchen"}
@@ -428,16 +429,7 @@ export function VisualizerWizard({
             </div>
           </div>
 
-          {busy ? (
-            <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy/70 px-6 text-center text-ivory backdrop-blur-[3px]">
-              <LoaderCircle className="size-8 animate-spin" />
-              <p className="mt-4 font-heading text-3xl">Rendering your kitchen</p>
-              <p className="mt-2 text-sm text-ivory/75">
-                {picked.length} door{picked.length === 1 ? "" : "s"} · about a
-                minute
-              </p>
-            </div>
-          ) : null}
+          {busy ? <VisualizerLoading doorCount={picked.length} /> : null}
         </div>
       ) : null}
 
