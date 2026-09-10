@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+const ICON_SRC = "/images/JSIkit/JSI Logo Icon.png";
+const ICON_ON_DARK = "/images/jsi-icon.png";
+
 export function Logo({
   className = "",
   inverted = false,
@@ -12,20 +15,14 @@ export function Logo({
 
   return (
     <Link href="/" className={`inline-flex items-center gap-2.5 ${className}`}>
-      <svg
-        width="28"
-        height="22"
-        viewBox="0 0 56 44"
-        aria-hidden="true"
-        className="shrink-0"
-      >
-        <path d="M28 2 L34 16 H22 Z" fill={navy} />
-        <path d="M18 8 L26 22 H10 Z" fill={navy} opacity="0.75" />
-        <path d="M38 8 L46 22 H30 Z" fill={navy} opacity="0.75" />
-        <path d="M8 16 L18 32 H0 Z" fill={mist} />
-        <path d="M48 16 L56 32 H40 Z" fill={mist} />
-        <path d="M28 14 L36 30 H20 Z" fill={navy} />
-      </svg>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={inverted ? ICON_ON_DARK : ICON_SRC}
+        alt=""
+        width={32}
+        height={24}
+        className={`h-[1.6rem] w-auto shrink-0 ${inverted ? "brightness-0 invert" : ""}`}
+      />
       <span className="flex flex-col leading-none">
         <span
           className="text-[15px] font-semibold tracking-[0.18em]"

@@ -13,7 +13,15 @@ export function HomeHero() {
       <div className="absolute inset-0 bg-navy/45" />
       <div className="absolute inset-0 bg-gradient-to-b from-navy/50 via-navy/25 to-navy/60" />
       <div className="relative flex min-h-[100svh] flex-col items-center justify-center px-6 py-28 text-center">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.32em] text-ivory/70">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/jsi-icon.png"
+          alt=""
+          width={56}
+          height={42}
+          className="h-10 w-auto brightness-0 invert"
+        />
+        <p className="mt-4 text-[12px] font-semibold uppercase tracking-[0.32em] text-ivory/70">
           JSI Cabinetry
         </p>
         <h1 className="mt-5 max-w-5xl font-heading text-5xl font-semibold tracking-tight text-ivory [text-shadow:0_8px_40px_rgba(11,31,58,0.45)] sm:text-6xl md:text-7xl md:leading-[1.04]">
