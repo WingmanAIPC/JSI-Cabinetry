@@ -9,9 +9,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "rounded-full border-transparent bg-navy font-semibold tracking-wide text-ivory shadow-[0_6px_16px_rgba(11,31,58,0.16)] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[#152a47] hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.28)]",
+          "rounded-full border-transparent bg-navy font-semibold tracking-wide text-ivory shadow-[0_6px_16px_rgba(11,31,58,0.16)] duration-1000 ease-in-out hover:-translate-y-0.5 hover:bg-[#152a47] hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.28)]",
         outline:
-          "rounded-full border-navy/55 bg-transparent font-semibold tracking-wide text-navy duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-navy hover:bg-navy hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.2)]",
+          "rounded-full border-navy/55 bg-transparent font-semibold tracking-wide text-navy duration-1000 ease-in-out hover:-translate-y-0.5 hover:border-navy hover:bg-navy hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.2)]",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:

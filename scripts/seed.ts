@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { catalog } from "../src/data/catalog";
+import { galleryRoomType } from "../src/data/gallery-groups";
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -44,13 +45,20 @@ const galleryDir = join(import.meta.dirname, "../public/images/gallery");
 const gallery = readdirSync(galleryDir)
   .filter((name) => /\.(jpg|jpeg|png|webp)$/i.test(name))
   .sort()
-  .map((name, index) => ({
-    title: `Cabinspiration ${String(index + 1).padStart(3, "0")}`,
-    image: `/images/gallery/${name}`,
-    room_type: index % 12 === 0 ? "vanity" : "kitchen",
-    published: true,
-    sort_order: index,
-  }));
+  .flatMap((name, index) => {
+    const number = index + 1;
+    const room = galleryRoomType(number);
+    if (room === "hidden") return [];
+    return [
+      {
+        title: `Cabinspiration ${String(number).padStart(3, "0")}`,
+        image: `/images/gallery/${name}`,
+        room_type: room,
+        published: true,
+        sort_order: index,
+      },
+    ];
+  });
 
 const { error: galleryError } = await supabase.from("gallery_items").upsert(gallery, {
   onConflict: "image",

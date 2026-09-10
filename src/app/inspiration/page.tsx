@@ -2,15 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { VisualizerCta } from "@/components/visualizer-cta";
 import { getGalleryItems, getPublishedStyles } from "@/lib/catalog";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Cabinspiration" };
 
 export default async function InspirationPage({
   searchParams,
 }: {
-  searchParams: Promise<{ room?: string; style?: string }>;
+  searchParams: Promise<{ view?: string; room?: string; style?: string }>;
 }) {
-  const { room, style } = await searchParams;
+  const { view: viewParam, room, style } = await searchParams;
+  const view =
+    viewParam === "cabinets" || room === "cabinets" ? "cabinets" : "kitchens";
   const [items, styles] = await Promise.all([
     getGalleryItems(),
     getPublishedStyles(),
@@ -18,29 +21,40 @@ export default async function InspirationPage({
   const selectedStyle = styles.find((item) => item.slug === style);
 
   const filtered = items.filter((item) => {
-    if (room === "vanities" && item.room_type !== "vanity") return false;
-    if (room === "kitchens" && item.room_type !== "kitchen") return false;
+    if (view === "cabinets" && item.room_type !== "cabinet") return false;
+    if (view === "kitchens" && item.room_type === "cabinet") return false;
     if (selectedStyle && item.style_id && item.style_id !== selectedStyle.id) {
       return false;
     }
     if (selectedStyle && !item.style_id) {
-      return item.title.toLowerCase().includes(selectedStyle.collection?.toLowerCase() || "");
+      return item.title
+        .toLowerCase()
+        .includes(selectedStyle.collection?.toLowerCase() || "");
     }
     return true;
   });
 
-  const visible = selectedStyle && filtered.length === 0
-    ? [
-        {
-          id: selectedStyle.slug,
-          title: selectedStyle.name,
-          image: selectedStyle.hero_image || "",
-          room_type: selectedStyle.room === "bath" ? "vanity" : "kitchen",
-          style_id: selectedStyle.id,
-          caption: selectedStyle.finish,
-        },
-      ]
-    : filtered;
+  const visible =
+    selectedStyle && filtered.length === 0
+      ? [
+          {
+            id: selectedStyle.slug,
+            title: selectedStyle.name,
+            image: selectedStyle.hero_image || "",
+            room_type: selectedStyle.room === "bath" ? "vanity" : "kitchen",
+            style_id: selectedStyle.id,
+            caption: selectedStyle.finish,
+          },
+        ]
+      : filtered;
+
+  function hrefFor(nextView: "kitchens" | "cabinets") {
+    const params = new URLSearchParams();
+    if (nextView === "cabinets") params.set("view", "cabinets");
+    if (style) params.set("style", style);
+    const query = params.toString();
+    return query ? `/inspiration?${query}` : "/inspiration";
+  }
 
   return (
     <div className="bg-ivory">
@@ -48,10 +62,11 @@ export default async function InspirationPage({
         <p className="text-[11px] uppercase tracking-[0.28em] text-navy/50">
           Cabinspiration
         </p>
-        <h1 className="mt-3 font-heading text-4xl md:text-5xl">Rooms, not renders.</h1>
+        <h1 className="mt-3 font-heading text-4xl md:text-5xl">
+          See what could be yours
+        </h1>
         <p className="mx-auto mt-4 max-w-xl text-navy/70">
-          Real millwork in real kitchens. When you find a door, drop it onto
-          your own photo.
+          Browse our collection of cabinetry and kitchen millwork
         </p>
         <Link
           href={style ? `/visualizer?style=${style}` : "/visualizer"}
@@ -59,42 +74,58 @@ export default async function InspirationPage({
         >
           See a door in your kitchen
         </Link>
-        <div className="mt-6 flex flex-wrap justify-center gap-3 text-sm">
-          {[
-            { href: "/inspiration", label: "All" },
-            { href: "/inspiration?room=kitchens", label: "Kitchens" },
-            { href: "/inspiration?room=vanities", label: "Vanities" },
-          ].map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="rounded-full border border-navy/15 px-4 py-1.5 hover:border-navy"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-        <div className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-2 text-xs">
-          {styles
-            .filter((item) => item.featured)
-            .map((item) => (
+        <div className="mt-8 flex justify-center">
+          <div className="inline-flex rounded-full border border-navy/15 bg-white p-1">
+            {(
+              [
+                { id: "kitchens" as const, label: "Kitchens" },
+                { id: "cabinets" as const, label: "Cabinets" },
+              ]
+            ).map((tab) => (
               <Link
-                key={item.slug}
-                href={`/inspiration?style=${item.slug}`}
-                className={`rounded-full px-3 py-1 ${
-                  style === item.slug ? "bg-navy text-ivory" : "bg-stone text-navy/70"
-                }`}
+                key={tab.id}
+                href={hrefFor(tab.id)}
+                className={cn(
+                  "rounded-full px-5 py-2 text-sm font-semibold transition-[background-color,color] duration-300",
+                  view === tab.id
+                    ? "bg-navy text-ivory"
+                    : "text-navy/65 hover:text-navy",
+                )}
               >
-                {item.name}
+                {tab.label}
               </Link>
             ))}
+          </div>
         </div>
+        {view === "kitchens" ? (
+          <div className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-2 text-xs">
+            {styles
+              .filter((item) => item.featured)
+              .map((item) => (
+                <Link
+                  key={item.slug}
+                  href={`/inspiration?style=${item.slug}`}
+                  className={`rounded-full px-3 py-1 ${
+                    style === item.slug
+                      ? "bg-navy text-ivory"
+                      : "bg-stone text-navy/70"
+                  }`}
+                >
+                  {item.name}
+                </Link>
+              ))}
+          </div>
+        ) : null}
       </section>
       <div className="grid gap-[10px] p-[10px] sm:grid-cols-2 lg:grid-cols-3">
         {visible.map((item) => (
           <Link
             key={item.id}
-            href={selectedStyle ? `/collections/${selectedStyle.slug}` : "/collections"}
+            href={
+              selectedStyle
+                ? `/collections/${selectedStyle.slug}`
+                : "/collections"
+            }
             className="group relative min-h-[48vh] overflow-hidden"
           >
             <div
@@ -105,7 +136,7 @@ export default async function InspirationPage({
             <div className="relative flex h-full min-h-[48vh] items-end p-6">
               <div>
                 <p className="text-xs uppercase tracking-[0.2em] text-ivory/70">
-                  {item.room_type === "vanity" ? "Vanity" : "Kitchen"}
+                  {item.room_type === "cabinet" ? "Cabinet" : "Kitchen"}
                 </p>
                 <p className="font-heading text-2xl text-ivory">{item.title}</p>
               </div>

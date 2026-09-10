@@ -113,9 +113,13 @@
 }
 
 @utility btn-solid {
-  @apply inline-flex items-center justify-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold tracking-wide text-ivory shadow-[0_6px_16px_rgba(11,31,58,0.16)] transition-[transform,background-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-[#152a47] hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.28)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  @apply inline-flex items-center justify-center rounded-full bg-navy px-5 py-2.5 text-sm font-semibold tracking-wide text-ivory shadow-[0_6px_16px_rgba(11,31,58,0.16)] transition-[transform,background-color,color,box-shadow] duration-1000 ease-in-out hover:-translate-y-0.5 hover:bg-[#152a47] hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.28)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+}
+
+@utility btn-light {
+  @apply inline-flex items-center justify-center rounded-full bg-ivory px-5 py-2.5 text-sm font-semibold tracking-wide text-navy shadow-[0_6px_16px_rgba(11,31,58,0.16)] transition-[transform,background-color,color,box-shadow] duration-1000 ease-in-out hover:-translate-y-0.5 hover:bg-navy hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.28)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
 }
 
 @utility btn-outline {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border border-navy/55 bg-transparent px-5 py-2.5 text-sm font-semibold tracking-wide text-navy transition-[transform,background-color,border-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-navy hover:bg-navy hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.2)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full border border-navy/55 bg-transparent px-5 py-2.5 text-sm font-semibold tracking-wide text-navy transition-[transform,background-color,border-color,color,box-shadow] duration-1000 ease-in-out hover:-translate-y-0.5 hover:border-navy hover:bg-navy hover:text-ivory hover:shadow-[0_12px_24px_rgba(11,31,58,0.2)] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50;
 }

@@ -1,4 +1,5 @@
 import { catalog, type CatalogStyle } from "@/data/catalog";
+import { applyGalleryGrouping } from "@/data/gallery-groups";
 import { createClient } from "@/lib/supabase/server";
 
 export type DbStyle = {
@@ -119,7 +120,9 @@ export async function getGalleryItems() {
       .select("*")
       .eq("published", true)
       .order("sort_order");
-    if (!error && data && data.length > 0) return data as GalleryItem[];
+    if (!error && data && data.length > 0) {
+      return applyGalleryGrouping(data as GalleryItem[]);
+    }
   } catch {
     // ignore
   }
@@ -149,14 +152,4 @@ export async function getDealers() {
   return [] as Dealer[];
 }
 
-export function matchDealer<T extends { zip_prefixes: string[] | null }>(
-  dealers: T[],
-  zip: string,
-): T | null {
-  const compact = zip.replace(/\D/g, "");
-  return (
-    dealers.find((dealer) =>
-      (dealer.zip_prefixes ?? []).some((prefix) => compact.startsWith(prefix)),
-    ) ?? null
-  );
-}
+export { matchDealer } from "@/lib/dealer-match";

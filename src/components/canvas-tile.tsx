@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 type Cta = { href: string; label: string };
 
 const ctaMotion =
-  "inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold tracking-wide transition-[transform,background-color,border-color,box-shadow,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 active:translate-y-0";
+  "inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold tracking-wide transition-[transform,background-color,border-color,box-shadow,color] duration-1000 ease-in-out hover:-translate-y-0.5 active:translate-y-0";
 
 export function CanvasTile({
   image,
@@ -98,7 +98,7 @@ export function CanvasTile({
                 ctaMotion,
                 light
                   ? "bg-navy text-ivory shadow-[0_8px_20px_rgba(11,31,58,0.18)] hover:bg-[#152a47] hover:text-ivory hover:shadow-[0_14px_28px_rgba(11,31,58,0.28)]"
-                  : "bg-ivory text-navy shadow-[0_8px_20px_rgba(11,31,58,0.22)] hover:bg-white hover:shadow-[0_14px_28px_rgba(11,31,58,0.28)]",
+                  : "bg-ivory text-navy shadow-[0_8px_20px_rgba(11,31,58,0.22)] hover:bg-navy hover:text-ivory hover:shadow-[0_14px_28px_rgba(11,31,58,0.28)]",
               )}
             >
               {primary.label}

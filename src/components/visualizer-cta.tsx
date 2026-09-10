@@ -39,7 +39,7 @@ export function VisualizerCta({
           href={href}
           className={
             dark
-              ? "inline-flex items-center justify-center rounded-full bg-ivory px-5 py-2.5 text-sm font-semibold tracking-wide text-navy shadow-[0_6px_16px_rgba(11,31,58,0.16)] transition-[transform,background-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-white hover:text-navy"
+              ? "btn-light"
               : "btn-solid"
           }
         >

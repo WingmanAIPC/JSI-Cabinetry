@@ -19,6 +19,7 @@ export default async function AdminGalleryPage() {
         <input name="image" placeholder="/images/gallery/..." required className="rounded-lg bg-white px-3 py-2 text-sm md:col-span-2" />
         <select name="roomType" className="rounded-lg bg-white px-3 py-2 text-sm">
           <option value="kitchen">Kitchen</option>
+          <option value="cabinet">Cabinet</option>
           <option value="vanity">Vanity</option>
         </select>
         <input name="caption" placeholder="Caption" className="rounded-lg bg-white px-3 py-2 text-sm md:col-span-2" />
@@ -53,6 +54,7 @@ export default async function AdminGalleryPage() {
                 className="rounded-lg bg-white px-3 py-2 text-sm"
               >
                 <option value="kitchen">Kitchen</option>
+                <option value="cabinet">Cabinet</option>
                 <option value="vanity">Vanity</option>
               </select>
               <input

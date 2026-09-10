@@ -180,14 +180,14 @@ export function VisualizerWizard({
             <button
               type="button"
               onClick={begin}
-              className="inline-flex items-center justify-center rounded-full bg-ivory px-7 py-3 text-sm font-semibold tracking-wide text-navy shadow-[0_10px_28px_rgba(11,31,58,0.28)] transition-[transform,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-white"
+              className="btn-light px-7 py-3 shadow-[0_10px_28px_rgba(11,31,58,0.28)]"
             >
               Get started
             </button>
             <button
               type="button"
               onClick={beginWithSample}
-              className="inline-flex items-center justify-center rounded-full border border-ivory/70 bg-transparent px-7 py-3 text-sm font-semibold tracking-wide text-ivory transition-[transform,background-color,color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-ivory hover:text-navy"
+              className="inline-flex items-center justify-center rounded-full border border-ivory/70 bg-transparent px-7 py-3 text-sm font-semibold tracking-wide text-ivory transition-[transform,background-color,color] duration-1000 ease-in-out hover:-translate-y-0.5 hover:bg-ivory hover:text-navy"
             >
               Watch it on a sample kitchen
             </button>
@@ -453,7 +453,7 @@ export function VisualizerWizard({
               <button
                 key={item.styleId}
                 onClick={() => setActive(index)}
-                className={`rounded-full px-4 py-2 text-sm font-semibold transition-[background-color,color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 ${
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition-[background-color,color,transform] duration-1000 ease-in-out hover:-translate-y-0.5 ${
                   index === active
                     ? "bg-navy text-ivory hover:bg-[#152a47] hover:text-ivory"
                     : "border border-navy/25 hover:border-navy hover:bg-navy hover:text-ivory"

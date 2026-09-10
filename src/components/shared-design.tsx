@@ -40,7 +40,7 @@ export function SharedDesign({
           <button
             key={item.styleId || item.url}
             onClick={() => setActive(index)}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition-[background-color,color,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 ${
+            className={`rounded-full px-4 py-2 text-sm font-semibold transition-[background-color,color,transform] duration-1000 ease-in-out hover:-translate-y-0.5 ${
               index === active
                 ? "bg-navy text-ivory hover:bg-[#152a47] hover:text-ivory"
                 : "border border-navy/25 hover:border-navy hover:bg-navy hover:text-ivory"

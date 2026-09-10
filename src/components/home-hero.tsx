@@ -20,18 +20,18 @@ export function HomeHero() {
           Better kitchens start here.
         </h1>
         <p className="mt-6 whitespace-nowrap text-[clamp(12px,2.45vw,20px)] font-medium text-ivory/85">
-          All-wood construction. High-end impression. Ships in 5–7 days.
+          All-wood construction. Rich details. Attractive finishes.
         </p>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/visualizer"
-            className="inline-flex items-center justify-center rounded-full bg-ivory px-7 py-3 text-sm font-semibold tracking-wide text-navy shadow-[0_10px_28px_rgba(11,31,58,0.28)] transition-[transform,background-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:bg-white hover:shadow-[0_16px_36px_rgba(11,31,58,0.34)]"
+            className="btn-light px-7 py-3 shadow-[0_10px_28px_rgba(11,31,58,0.28)] hover:shadow-[0_16px_36px_rgba(11,31,58,0.34)]"
           >
             See your kitchen
           </Link>
           <Link
             href="/collections"
-            className="inline-flex items-center justify-center rounded-full border border-ivory/70 bg-transparent px-7 py-3 text-sm font-semibold tracking-wide text-ivory transition-[transform,background-color,border-color,color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-ivory hover:bg-ivory hover:text-navy"
+            className="inline-flex items-center justify-center rounded-full border border-ivory/70 bg-transparent px-7 py-3 text-sm font-semibold tracking-wide text-ivory transition-[transform,background-color,border-color,color,box-shadow] duration-1000 ease-in-out hover:-translate-y-0.5 hover:border-ivory hover:bg-ivory hover:text-navy"
           >
             Browse collections
           </Link>

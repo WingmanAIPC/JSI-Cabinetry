@@ -87,7 +87,7 @@ export function SiteHeader() {
             className={cn(
               "rounded-full px-4",
               overHero &&
-                "bg-ivory text-navy shadow-none hover:bg-white hover:text-navy",
+                "bg-ivory text-navy shadow-none hover:bg-navy hover:text-ivory",
             )}
           >
             <Link href="/visualizer">See your kitchen</Link>
