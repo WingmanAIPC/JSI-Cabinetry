@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function BeforeAfter({
@@ -16,17 +16,13 @@ export function BeforeAfter({
 }) {
   const [showingAfter, setShowingAfter] = useState(true);
 
-  useEffect(() => {
-    setShowingAfter(true);
-  }, [after]);
-
   return (
     <button
       type="button"
       onClick={() => setShowingAfter((current) => !current)}
       aria-pressed={showingAfter}
       aria-label={`Toggle between ${beforeLabel} and ${afterLabel}. Showing ${showingAfter ? afterLabel : beforeLabel}.`}
-      className="relative block min-h-[52vh] w-full cursor-pointer overflow-hidden border-0 bg-stone p-0 text-left md:min-h-[62vh]"
+      className="relative block min-h-[52vh] w-full cursor-pointer appearance-none overflow-hidden border-0 bg-stone p-0 text-left font-sans select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy/30 md:min-h-[62vh]"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

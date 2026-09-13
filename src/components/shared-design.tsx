@@ -25,6 +25,7 @@ export function SharedDesign({
     <div className="mt-8">
       {sourceUrl ? (
         <BeforeAfter
+          key={output.url}
           before={sourceUrl}
           after={output.url}
           afterLabel={`${output.styleName}${output.preview ? " · preview" : ""}`}
