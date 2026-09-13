@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 export function BeforeAfter({
   before,
@@ -13,42 +14,52 @@ export function BeforeAfter({
   beforeLabel?: string;
   afterLabel?: string;
 }) {
-  const [pct, setPct] = useState(50);
+  const [showingAfter, setShowingAfter] = useState(true);
 
   return (
-    <div className="relative min-h-[52vh] overflow-hidden bg-stone md:min-h-[62vh]">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={after}
-        alt={afterLabel}
-        className="absolute inset-0 h-full w-full object-cover"
-      />
+    <button
+      type="button"
+      onClick={() => setShowingAfter((current) => !current)}
+      aria-pressed={showingAfter}
+      aria-label={`Toggle between ${beforeLabel} and ${afterLabel}. Showing ${showingAfter ? afterLabel : beforeLabel}.`}
+      className="relative block min-h-[52vh] w-full cursor-pointer appearance-none overflow-hidden border-0 bg-stone p-0 text-left font-sans select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy/30 md:min-h-[62vh]"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={before}
-        alt={beforeLabel}
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}
+        alt=""
+        draggable={false}
+        className={cn(
+          "pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[400ms] ease-in-out",
+          showingAfter ? "opacity-0" : "opacity-100",
+        )}
       />
-      <div
-        className="pointer-events-none absolute inset-y-0 w-px bg-ivory"
-        style={{ left: `${pct}%` }}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={after}
+        alt=""
+        draggable={false}
+        className={cn(
+          "pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[400ms] ease-in-out",
+          showingAfter ? "opacity-100" : "opacity-0",
+        )}
       />
-      <span className="absolute left-4 top-4 rounded-full bg-ivory/90 px-3 py-1 text-xs">
+      <span
+        className={cn(
+          "pointer-events-none absolute left-4 top-4 rounded-full bg-ivory/90 px-3 py-1 text-xs transition-opacity duration-[400ms] ease-in-out",
+          showingAfter ? "opacity-0" : "opacity-100",
+        )}
+      >
         {beforeLabel}
       </span>
-      <span className="absolute right-4 top-4 rounded-full bg-navy px-3 py-1 text-xs text-ivory">
+      <span
+        className={cn(
+          "pointer-events-none absolute right-4 top-4 rounded-full bg-navy px-3 py-1 text-xs text-ivory transition-opacity duration-[400ms] ease-in-out",
+          showingAfter ? "opacity-100" : "opacity-0",
+        )}
+      >
         {afterLabel}
       </span>
-      <input
-        type="range"
-        min={2}
-        max={98}
-        value={pct}
-        onChange={(event) => setPct(Number(event.target.value))}
-        aria-label="Compare before and after"
-        className="absolute inset-x-6 bottom-5 h-1 cursor-ew-resize appearance-none bg-transparent"
-      />
-    </div>
+    </button>
   );
 }

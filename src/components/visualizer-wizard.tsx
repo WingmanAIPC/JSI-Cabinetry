@@ -435,6 +435,7 @@ export function VisualizerWizard({
       {phase === "compare" && session && output ? (
         <div className="pb-16">
           <BeforeAfter
+            key={output.url}
             before={session.sourceUrl || preview || ""}
             after={output.url}
             afterLabel={`${output.styleName}${output.preview ? " · preview" : ""}`}
