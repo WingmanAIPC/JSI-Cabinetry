@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Copy, ImageUp } from "lucide-react";
@@ -64,7 +64,7 @@ export function VisualizerWizard({
     sourceUrl: string;
     outputs: Output[];
   } | null>(null);
-  const [active, setActive] = useState(0);
+  const [viewIndex, setViewIndex] = useState(1);
 
   const picked = kitchens.filter((style) => selected.includes(style.slug));
   const preselected = kitchens.find((style) => style.slug === initialStyle);
@@ -136,8 +136,9 @@ export function VisualizerWizard({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Generation failed");
       setSession(data);
-      setActive(0);
+      setViewIndex(1);
       setPhase("compare");
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -153,7 +154,23 @@ export function VisualizerWizard({
     window.setTimeout(() => setCopied(false), 1800);
   }
 
-  const output = session?.outputs[active];
+  useLayoutEffect(() => {
+    if (phase !== "compare") return;
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [phase, session?.shareId]);
+
+  const compareFrames = session
+    ? [
+        {
+          src: session.sourceUrl || preview || "",
+          label: "Before",
+        },
+        ...session.outputs.map((item) => ({
+          src: item.url,
+          label: `${item.styleName}${item.preview ? " · preview" : ""}`,
+        })),
+      ]
+    : [];
 
   if (phase === "landing") {
     return (
@@ -432,21 +449,20 @@ export function VisualizerWizard({
         </div>
       ) : null}
 
-      {phase === "compare" && session && output ? (
+      {phase === "compare" && session && compareFrames.length > 1 ? (
         <div className="pb-16">
           <BeforeAfter
-            key={output.url}
-            before={session.sourceUrl || preview || ""}
-            after={output.url}
-            afterLabel={`${output.styleName}${output.preview ? " · preview" : ""}`}
+            frames={compareFrames}
+            index={viewIndex}
+            onIndexChange={setViewIndex}
           />
           <div className="mt-6 flex flex-wrap justify-center gap-2 px-4">
             {session.outputs.map((item, index) => (
               <button
                 key={item.styleId}
-                onClick={() => setActive(index)}
+                onClick={() => setViewIndex(index + 1)}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition-[background-color,color,transform] duration-1000 ease-in-out hover:-translate-y-0.5 ${
-                  index === active
+                  viewIndex === index + 1
                     ? "bg-navy text-ivory hover:bg-[#152a47] hover:text-ivory"
                     : "border border-navy/25 hover:border-navy hover:bg-navy hover:text-ivory"
                 }`}
