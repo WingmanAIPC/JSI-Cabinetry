@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
+import { usePathname } from "next/navigation";
+import { signOut } from "@/lib/auth/actions";
 
 const links = [
   { href: "/admin", label: "Leads" },
@@ -10,19 +10,12 @@ const links = [
   { href: "/admin/catalog", label: "Catalog" },
   { href: "/admin/gallery", label: "Gallery" },
   { href: "/admin/jobs", label: "Visualizer jobs" },
+  { href: "/rep", label: "Rep portal" },
 ];
 
 export function AdminNav() {
   const pathname = usePathname();
-  const router = useRouter();
   if (pathname === "/admin/login") return null;
-
-  async function signOut() {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push("/admin/login");
-    router.refresh();
-  }
 
   return (
     <div className="border-b border-navy/10 bg-stone">
@@ -38,9 +31,12 @@ export function AdminNav() {
             </Link>
           ))}
         </div>
-        <button className="shrink-0 text-navy/50 hover:text-navy" onClick={signOut}>
-          Sign out
-        </button>
+        <form action={signOut} className="shrink-0">
+          <input type="hidden" name="area" value="admin" />
+          <button type="submit" className="text-navy/50 hover:text-navy">
+            Sign out
+          </button>
+        </form>
       </div>
     </div>
   );
