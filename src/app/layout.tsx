@@ -35,7 +35,8 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const pathname = (await headers()).get("x-pathname") || "";
-  const isAdmin = pathname.startsWith("/admin");
+  // Signed-in areas bring their own chrome.
+  const chromeless = pathname.startsWith("/admin") || pathname.startsWith("/rep");
 
   return (
     <html
@@ -43,14 +44,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full`}
     >
       <body className="flex min-h-full flex-col bg-ivory">
-        {isAdmin ? null : (
+        {chromeless ? null : (
           <Suspense fallback={null}>
             <SiteHeader />
           </Suspense>
         )}
         <main className="flex-1">{children}</main>
-        {isAdmin ? null : <SiteFooter />}
-        <Toaster />
+        {chromeless ? null : <SiteFooter />}
+        <Toaster position="top-center" theme="light" />
       </body>
     </html>
   );

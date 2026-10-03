@@ -17,6 +17,7 @@ const columns = [
       { href: "/find-a-dealer", label: "Find a dealer" },
       { href: "/become-a-dealer", label: "Become a dealer" },
       { href: "/contact", label: "Contact" },
+      { href: "/rep", label: "Rep portal" },
       { href: "/admin", label: "Admin" },
     ],
   },

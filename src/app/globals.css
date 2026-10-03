@@ -257,3 +257,46 @@
     animation: none;
   }
 }
+
+/* Rep portal */
+
+@keyframes rep-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rep-rise {
+  animation: rep-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rep-scroll-x {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rep-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
+/* Keeps iOS from zooming the page when a field takes focus. */
+.rep-field {
+  font-size: 16px;
+}
+
+@media (min-width: 1024px) {
+  .rep-field {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rep-rise {
+    animation: none;
+  }
+}

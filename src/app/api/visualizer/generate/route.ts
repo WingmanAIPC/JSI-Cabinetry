@@ -8,6 +8,7 @@ import {
   visualizerConfigured,
   visualizerErrorMessage,
 } from "@/lib/visualizer-ai";
+import { clientIp } from "@/lib/security/rate-limit";
 import { createServiceClient } from "@/lib/supabase/service";
 
 export const runtime = "nodejs";
@@ -63,14 +64,32 @@ async function persistRemoteImage(
   }
 }
 
+// The file's own bytes decide what it is. The browser-supplied name and MIME
+// type are attacker-controlled and would otherwise let HTML or SVG be stored
+// in the public bucket under an image URL.
+function sniffImage(buffer: Buffer) {
+  if (buffer.length > 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return { ext: "jpg", contentType: "image/jpeg" };
+  }
+  if (buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+    return { ext: "png", contentType: "image/png" };
+  }
+  if (
+    buffer.subarray(0, 4).toString("latin1") === "RIFF" &&
+    buffer.subarray(8, 12).toString("latin1") === "WEBP"
+  ) {
+    return { ext: "webp", contentType: "image/webp" };
+  }
+  return null;
+}
+
 async function doorBuffer(slug: string) {
   const path = join(process.cwd(), "public/images/catalog", `${slug}-door.jpg`);
   return readFile(path);
 }
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const ipHash = hashIp(ip);
+  const ipHash = hashIp(clientIp(req.headers));
   const sessionCount = Number(req.cookies.get("jsi_viz")?.value || 0);
   if (sessionCount >= 3) {
     return NextResponse.json(
@@ -92,29 +111,34 @@ export async function POST(req: NextRequest) {
 
   let slugs: string[] = [];
   try {
-    slugs = JSON.parse(String(stylesRaw || "[]"));
+    const parsed: unknown = JSON.parse(String(stylesRaw || "[]"));
+    slugs = Array.isArray(parsed) ? parsed.filter((item) => typeof item === "string") : [];
   } catch {
     slugs = [];
   }
-  slugs = [...new Set(slugs)].slice(0, 3);
+  // Only known catalog styles go any further.
+  slugs = [...new Set(slugs)]
+    .filter((slug) => catalog.some((item) => item.slug === slug))
+    .slice(0, 3);
   if (!slugs.length) {
     return NextResponse.json({ error: "Pick at least one style" }, { status: 400 });
   }
 
-  const supabase = createServiceClient();
-  const ext = photo.name.split(".").pop()?.toLowerCase() || "jpg";
-  const safeExt = ["jpg", "jpeg", "png", "webp"].includes(ext) ? ext : "jpg";
-  const path = `sources/${crypto.randomUUID()}.${safeExt}`;
   const buffer = Buffer.from(await photo.arrayBuffer());
+  const image = sniffImage(buffer);
+  if (!image) {
+    return NextResponse.json(
+      { error: "Upload a JPEG, PNG, or WebP photo." },
+      { status: 400 },
+    );
+  }
+
+  const supabase = createServiceClient();
+  const path = `sources/${crypto.randomUUID()}.${image.ext}`;
 
   let sourceUrl = "";
   try {
-    sourceUrl = await persistBuffer(
-      supabase,
-      buffer,
-      path,
-      photo.type || "image/jpeg",
-    );
+    sourceUrl = await persistBuffer(supabase, buffer, path, image.contentType);
   } catch {
     return NextResponse.json(
       { error: "Could not store the kitchen photo." },
@@ -252,6 +276,7 @@ export async function POST(req: NextRequest) {
   response.cookies.set("jsi_viz", String(sessionCount + 1), {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     maxAge: 60 * 60,
     path: "/",
   });

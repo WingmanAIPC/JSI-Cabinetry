@@ -1,0 +1,163 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { ArrowRight, CircleAlert, CircleCheck, LogOut } from "lucide-react";
+import { signIn, signOut, signUp, verifyMfa, type AuthFormState } from "@/lib/auth/actions";
+import { cn } from "@/lib/utils";
+
+type Area = "rep" | "admin";
+
+const field =
+  "rep-field mt-1.5 w-full rounded-2xl border border-navy/15 bg-white px-4 py-3 text-navy outline-none transition-shadow placeholder:text-navy/30 focus-visible:border-navy/40 focus-visible:ring-4 focus-visible:ring-navy/10";
+const label = "text-xs font-semibold uppercase tracking-[0.14em] text-navy/55";
+const submit =
+  "group flex h-12 w-full items-center justify-center gap-2 rounded-full bg-navy text-sm font-semibold tracking-wide text-ivory shadow-[0_10px_24px_rgba(11,31,58,0.22)] transition-[transform,background-color,box-shadow] duration-500 hover:-translate-y-0.5 hover:bg-[#152a47] disabled:pointer-events-none disabled:opacity-60";
+
+function Feedback({ state }: { state: AuthFormState }) {
+  if (state?.error) {
+    return (
+      <p
+        role="alert"
+        className="flex items-start gap-2 rounded-2xl bg-[#f8e2df] px-3.5 py-2.5 text-sm text-[#962a22]"
+      >
+        <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+        {state.error}
+      </p>
+    );
+  }
+  if (state?.notice) {
+    return (
+      <p
+        role="status"
+        className="flex items-start gap-2 rounded-2xl bg-[#e5efe8] px-3.5 py-2.5 text-sm text-[#1f5137]"
+      >
+        <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+        {state.notice}
+      </p>
+    );
+  }
+  return null;
+}
+
+export function SignInForm({
+  area,
+  next,
+  allowSignUp = false,
+}: {
+  area: Area;
+  next: string;
+  allowSignUp?: boolean;
+}) {
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [signInState, signInAction, signingIn] = useActionState(signIn, undefined);
+  const [signUpState, signUpAction, signingUp] = useActionState(signUp, undefined);
+  const creating = allowSignUp && mode === "up";
+  const pending = signingIn || signingUp;
+
+  return (
+    <form action={creating ? signUpAction : signInAction} className="grid grid-cols-1 gap-4">
+      <input type="hidden" name="area" value={area} />
+      <input type="hidden" name="next" value={next} />
+      <div>
+        <label htmlFor="email" className={label}>
+          Work email
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          inputMode="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+          maxLength={254}
+          className={field}
+        />
+      </div>
+      <div>
+        <label htmlFor="password" className={label}>
+          Password
+        </label>
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete={creating ? "new-password" : "current-password"}
+          required
+          minLength={creating ? 12 : 8}
+          maxLength={256}
+          className={field}
+        />
+      </div>
+      <Feedback state={creating ? signUpState : signInState} />
+      <button type="submit" disabled={pending} className={submit}>
+        {pending ? "Checking…" : creating ? "Create account" : "Sign in"}
+        <ArrowRight
+          className="size-4 transition-transform duration-500 group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </button>
+      {allowSignUp ? (
+        <button
+          type="button"
+          onClick={() => setMode(creating ? "in" : "up")}
+          className="justify-self-center text-sm text-navy/55 underline-offset-4 hover:text-navy hover:underline"
+        >
+          {creating ? "Have an account? Sign in" : "First time here? Create the admin account"}
+        </button>
+      ) : null}
+    </form>
+  );
+}
+
+export function MfaForm({ area, next }: { area: Area; next: string }) {
+  const [state, action, pending] = useActionState(verifyMfa, undefined);
+
+  return (
+    <div className="grid grid-cols-1 gap-4">
+      <form action={action} className="grid grid-cols-1 gap-4">
+        <input type="hidden" name="area" value={area} />
+        <input type="hidden" name="next" value={next} />
+        <div>
+          <label htmlFor="code" className={label}>
+            6-digit code
+          </label>
+          <input
+            id="code"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9 ]*"
+            maxLength={7}
+            required
+            autoFocus
+            placeholder="000 000"
+            className={cn(field, "text-center text-2xl font-semibold tracking-[0.4em]")}
+          />
+        </div>
+        <Feedback state={state} />
+        <button type="submit" disabled={pending} className={submit}>
+          {pending ? "Verifying…" : "Verify and continue"}
+          <ArrowRight className="size-4" aria-hidden />
+        </button>
+      </form>
+      <SignOutLink area={area} label="Use a different account" />
+    </div>
+  );
+}
+
+export function SignOutLink({ area, label: text }: { area: Area; label: string }) {
+  return (
+    <form action={signOut} className="justify-self-center">
+      <input type="hidden" name="area" value={area} />
+      <button
+        type="submit"
+        className="inline-flex items-center gap-1.5 text-sm text-navy/55 underline-offset-4 hover:text-navy hover:underline"
+      >
+        <LogOut className="size-3.5" aria-hidden />
+        {text}
+      </button>
+    </form>
+  );
+}

@@ -3,6 +3,7 @@
 Marketing site and kitchen visualizer for [JSI Cabinetry](https://www.jsicabinetry.com/).
 
 - Next.js on Vercel
+- Rep portal at `/rep` — field dashboard for territory reps (see below)
 - Supabase for catalog, leads, dealers, gallery, and visualizer sessions
 - Higgsfield Nano Banana 2 for photo-to-renovation generation (`HF_API_KEY` + `HF_API_SECRET`)
 
@@ -16,7 +17,7 @@ npm run seed
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The first account created at `/admin/login` becomes the admin user.
+Open [http://localhost:3000](http://localhost:3000). Account creation at `/admin/login` is off unless `ADMIN_ALLOW_SIGNUP=1` is set; with it on, the first account created becomes the admin user. Turn it back off afterwards.
 
 Without Higgsfield Cloud keys, the visualizer still runs using catalog lifestyle images as previews.
 
@@ -35,3 +36,29 @@ Get these from the dashboards, then paste into `.env.local` **and** Vercel → P
 | `HF_IMAGE_MODEL` | Image model id | Leave as `nano_banana_2` unless Cloud says otherwise |
 
 Do not put Higgsfield or service-role values in `NEXT_PUBLIC_` variables.
+
+## Rep portal
+
+`/rep` is the signed-in dashboard for territory reps: today's route, accounts, quote pipeline, order tracking, service claims, website leads, and field tools (estimator, stock and lead times, door finder with sample orders).
+
+**Who gets in.** Sign-in is Supabase Auth, handled entirely on the server. Access comes from `app_metadata` on the user (writable only with the service role):
+
+| `app_metadata` | Effect |
+| --- | --- |
+| `{"jsi_role": "rep", "jsi_rep_id": "rep-ne"}` | A rep, limited to that rep's territory |
+| `{"jsi_role": "manager"}` | Every territory |
+
+Site admins (the `admins` table) are treated as managers. A signed-in user with neither sees a "no access" screen and no data.
+
+**Data.** The portal reads through `src/lib/rep/data.ts`, which scopes every query to the caller's territory. It is currently backed by the sample book in `src/lib/rep/fixtures.ts` (fictional dealers and figures); writes are validated and audited but not persisted until rep tables exist. Live website leads come from the real `leads` table for managers.
+
+**Local preview without an account.** Under `next dev` only:
+
+```bash
+REP_DEV_IDENTITY=manager npm run dev        # all territories
+REP_DEV_IDENTITY=rep:rep-ne npm run dev     # one rep's book
+```
+
+The flag is ignored by production builds and on Vercel.
+
+**Security controls** live in `src/proxy.ts` (auth gate, per-request CSP nonce), `src/lib/security/` (headers, rate limits, audit events, redirect validation) and `src/lib/rep/session.ts` (role and second-factor checks). Optional env: `AUDIT_SALT` (salt for fingerprinted identifiers in audit events).

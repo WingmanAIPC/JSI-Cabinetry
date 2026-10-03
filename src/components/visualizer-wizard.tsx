@@ -76,7 +76,7 @@ export function VisualizerWizard({
     setPreview(next ? URL.createObjectURL(next) : null);
   }
 
-  async function useSampleKitchen() {
+  async function loadSampleKitchen() {
     const res = await fetch("/images/home/hero.jpg");
     const blob = await res.blob();
     onFile(
@@ -102,7 +102,7 @@ export function VisualizerWizard({
   }
 
   async function beginWithSample() {
-    await useSampleKitchen();
+    await loadSampleKitchen();
     begin();
   }
 
@@ -305,7 +305,7 @@ export function VisualizerWizard({
                 variant="outline"
                 size="lg"
                 className="h-11 px-6"
-                onClick={useSampleKitchen}
+                onClick={loadSampleKitchen}
               >
                 {sample ? "Sample kitchen loaded" : "Try a sample kitchen"}
               </Button>
