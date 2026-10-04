@@ -163,7 +163,7 @@ export function StatTile({
   return (
     <Link
       href={href}
-      className="group rounded-3xl border border-navy/[0.07] bg-card p-4 shadow-[0_1px_2px_rgba(11,31,58,0.04),0_16px_36px_-20px_rgba(11,31,58,0.2)] transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-0.5 hover:shadow-[0_1px_2px_rgba(11,31,58,0.05),0_22px_40px_-20px_rgba(11,31,58,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy sm:p-5"
+      className="rep-press group rounded-3xl border border-navy/[0.07] bg-card p-4 shadow-[0_1px_2px_rgba(11,31,58,0.04),0_16px_36px_-20px_rgba(11,31,58,0.2)] hover:shadow-[0_1px_2px_rgba(11,31,58,0.05),0_22px_40px_-20px_rgba(11,31,58,0.3)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy sm:p-5"
     >
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-navy/55">{label}</span>
@@ -192,17 +192,20 @@ export function StatTile({
   );
 }
 
-// A ratio against a limit. The unfilled track is a lighter step of the fill.
+// A ratio against a limit. The unfilled track is a lighter step of the fill,
+// and the fill slides in from the left when the meter first appears.
 export function Meter({
   pct,
   marker,
   inverted = false,
   label,
+  className,
 }: {
   pct: number;
   marker?: number;
   inverted?: boolean;
   label: string;
+  className?: string;
 }) {
   const width = Math.max(0, Math.min(100, pct));
   return (
@@ -212,22 +215,119 @@ export function Meter({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(width)}
-      className={cn("relative h-2 rounded-full", inverted ? "bg-ivory/15" : "bg-navy/10")}
+      className={cn("relative h-2", className)}
     >
       <div
-        className={cn("h-full rounded-full", inverted ? "bg-ivory" : "bg-navy")}
-        style={{ width: `${width}%` }}
-      />
+        className={cn(
+          "h-full overflow-hidden rounded-full",
+          inverted ? "bg-ivory/15" : "bg-navy/10",
+        )}
+      >
+        <div
+          className={cn("rep-fill h-full rounded-full", inverted ? "bg-ivory" : "bg-navy")}
+          style={{ width: `${width}%` }}
+        />
+      </div>
       {typeof marker === "number" ? (
         <span
           aria-hidden
           className={cn(
-            "absolute -top-1 h-4 w-0.5 rounded-full",
+            "rep-fade absolute -top-1 h-4 w-0.5 rounded-full",
             inverted ? "bg-ivory/60" : "bg-navy/45",
           )}
-          style={{ left: `${Math.max(0, Math.min(100, marker))}%` }}
+          style={{ left: `${Math.max(0, Math.min(100, marker))}%`, animationDelay: "0.9s" }}
         />
       ) : null}
+    </div>
+  );
+}
+
+// The same ratio as a ring, for the one figure a screen leads with. `marker`
+// puts a tick on the ring where the pace line sits.
+export function ProgressRing({
+  pct,
+  marker,
+  size = 96,
+  label,
+  children,
+}: {
+  pct: number;
+  marker?: number;
+  size?: number;
+  label: string;
+  children?: React.ReactNode;
+}) {
+  const stroke = 8;
+  const radius = (size - stroke) / 2 - 5;
+  const length = 2 * Math.PI * radius;
+  const filled = Math.max(0, Math.min(100, pct)) / 100;
+  const angle = ((Math.max(0, Math.min(100, marker ?? 0)) / 100) * 360 * Math.PI) / 180;
+  const center = size / 2;
+  const at = (distance: number) => ({
+    x: center + Math.cos(angle) * distance,
+    y: center + Math.sin(angle) * distance,
+  });
+  // The pace mark is a notch cut through the ring plus a tick just outside it,
+  // so it reads whether the fill has passed it or not.
+  const notch = [at(radius - stroke / 2 - 1), at(radius + stroke / 2 + 1)];
+  const tick = [at(radius + stroke / 2 + 1.5), at(radius + stroke / 2 + 5)];
+
+  return (
+    <div
+      role="meter"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(filled * 100)}
+      className="relative shrink-0"
+      style={{ width: size, height: size }}
+    >
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden>
+        <circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity={0.16}
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={center}
+          cy={center}
+          r={radius}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={length}
+          strokeDashoffset={length * (1 - filled)}
+          className="rep-ring"
+          style={{ "--ring-length": length } as React.CSSProperties}
+        />
+        {typeof marker === "number" ? (
+          <g className="rep-fade" style={{ animationDelay: "1s" }}>
+            <line
+              x1={notch[0].x}
+              y1={notch[0].y}
+              x2={notch[1].x}
+              y2={notch[1].y}
+              stroke="var(--navy)"
+              strokeWidth={2.5}
+            />
+            <line
+              x1={tick[0].x}
+              y1={tick[0].y}
+              x2={tick[1].x}
+              y2={tick[1].y}
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+            />
+          </g>
+        ) : null}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">{children}</div>
     </div>
   );
 }

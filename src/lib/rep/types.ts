@@ -127,6 +127,8 @@ export type Stop = {
   kind: "Showroom visit" | "Line training" | "Display install" | "Jobsite" | "Prospect call";
   purpose: string;
   done: boolean;
+  /** True while the stop's time slot is in progress. */
+  live: boolean;
   phone: string;
   repName: string;
 };
@@ -146,6 +148,8 @@ export type Alert = {
   title: string;
   detail: string;
   href: string;
+  /** Whose book the item sits in. Shown to managers only. */
+  repName: string;
 };
 
 export type BriefPoint = { tone: Tone; text: string };
@@ -182,6 +186,7 @@ export type Overview = {
     oldestClaimDays: number;
     newLeads: number;
   };
+  dealers: number;
   stops: Stop[];
   alerts: Alert[];
   weeks: WeekPoint[];
@@ -208,4 +213,48 @@ export type Toolkit = {
   stock: StockRow[];
   priceIndex: { series: string; lowPerFoot: number; highPerFoot: number; build: string[] }[];
   accounts: { id: string; name: string }[];
+};
+
+// One row of the manager's team view: a rep's book rolled up to the handful
+// of figures a sales manager scans first.
+export type TeamRep = {
+  id: string;
+  name: string;
+  territory: string;
+  states: string;
+  dealers: number;
+  ytdSales: number;
+  plan: number;
+  pct: number;
+  aheadPts: number;
+  pipelineValue: number;
+  pipelineCount: number;
+  stopsDone: number;
+  stopsTotal: number;
+  flags: { label: string; tone: Tone }[];
+};
+
+export type Team = {
+  reps: TeamRep[];
+  pacePct: number;
+  ahead: number;
+  behind: number;
+};
+
+// What the welcome tour needs to describe the viewer's own book.
+export type TourFacts = {
+  role: "rep" | "manager";
+  firstName: string | null;
+  territory: string;
+  dealers: number;
+  reps: number;
+  stop: { name: string; time: string; kind: string; state: "next" | "now" | "done" } | null;
+  stopsTotal: number;
+  alert: { title: string; detail: string; tone: Tone } | null;
+  alerts: number;
+  pipelineValue: number;
+  pipelineCount: number;
+  ordersInFlight: number;
+  ordersBlocked: number;
+  team: { name: string; territory: string; pct: number; aheadPts: number }[];
 };

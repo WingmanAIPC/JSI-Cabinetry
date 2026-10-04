@@ -53,11 +53,16 @@ export function WeeklyBars({ weeks }: { weeks: WeekPoint[] }) {
                 >
                   <span
                     className={cn(
-                      "w-full max-w-6 rounded-t-[4px] transition-opacity duration-200 group-focus-visible:ring-2 group-focus-visible:ring-navy group-focus-visible:ring-offset-2",
+                      "rep-bar w-full max-w-6 rounded-t-[4px] transition-opacity duration-200 group-focus-visible:ring-2 group-focus-visible:ring-navy group-focus-visible:ring-offset-2",
                       week.current ? "bg-navy/35" : "bg-navy",
                       active !== null && active !== index && "opacity-45",
                     )}
-                    style={{ height: `${Math.max(2, (week.value / ceiling) * 100)}%` }}
+                    style={
+                      {
+                        height: `${Math.max(2, (week.value / ceiling) * 100)}%`,
+                        "--i": index,
+                      } as React.CSSProperties
+                    }
                   />
                 </button>
               </li>
