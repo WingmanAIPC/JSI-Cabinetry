@@ -795,6 +795,16 @@ export async function getToolkit(): Promise<Toolkit> {
   };
 }
 
+// The books a person can be assigned when an administrator gives them portal
+// access. Labels only: no account data, and the caller (the site admin) checks
+// for an administrator itself.
+export function repBookOptions() {
+  return fx.reps.map((rep) => ({
+    repId: rep.id,
+    territory: fx.territories.find((item) => item.id === rep.territoryId)?.name ?? rep.id,
+  }));
+}
+
 // --- Writes -----------------------------------------------------------------
 // These validate the caller's scope and return the record the screen should
 // show. Persistence is the one piece still stubbed: there are no rep tables

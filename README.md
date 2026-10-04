@@ -50,6 +50,8 @@ Do not put Higgsfield or service-role values in `NEXT_PUBLIC_` variables.
 
 Site admins (the `admins` table) are treated as managers. A signed-in user with neither sees a "no access" screen and no data.
 
+**Giving someone access.** An administrator adds the person's email at `/admin/access` and picks rep (with a territory) or manager. That creates the Supabase Auth user and writes the role above; no password is set for them. On the portal's sign-in page the person enters their email, leaves the password blank, and receives a one-time code by email. Entering it lets them choose their own password. The same steps reset a forgotten one. This needs a one-time setup in the Supabase dashboard (the email template must carry the code, and a real SMTP sender must be connected); the steps are in `supabase/README.md`.
+
 **Data.** The portal reads through `src/lib/rep/data.ts`, which scopes every query to the caller's territory. It is currently backed by the sample book in `src/lib/rep/fixtures.ts` (fictional dealers and figures); writes are validated and audited but not persisted until rep tables exist. Live website leads come from the real `leads` table for managers.
 
 **Local preview without an account.** Under `next dev` only:
