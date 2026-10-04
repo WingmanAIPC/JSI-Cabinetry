@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Copy, ImageUp } from "lucide-react";
+import { sampleKitchens, type SampleKitchen } from "@/data/sample-kitchens";
 import type { DbStyle } from "@/lib/catalog";
 import {
   familyFinishes,
@@ -52,7 +54,8 @@ export function VisualizerWizard({
   const [phase, setPhase] = useState<Phase>(autoStart ? "photo" : "landing");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [sample, setSample] = useState(false);
+  const [sampleId, setSampleId] = useState<string | null>(null);
+  const [loadingSample, setLoadingSample] = useState<string | null>(null);
   const [selected, setSelected] = useState<string[]>(
     initialStyle ? [initialStyle] : [],
   );
@@ -68,23 +71,32 @@ export function VisualizerWizard({
 
   const picked = kitchens.filter((style) => selected.includes(style.slug));
   const preselected = kitchens.find((style) => style.slug === initialStyle);
+  const sample = sampleKitchens.find((item) => item.id === sampleId);
 
-  function onFile(next: File | null, fromSample = false) {
+  function onFile(next: File | null, fromSample: string | null = null) {
     setFile(next);
-    setSample(fromSample);
+    setSampleId(fromSample);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(next ? URL.createObjectURL(next) : null);
   }
 
-  async function loadSampleKitchen() {
-    const res = await fetch("/images/home/hero.jpg");
-    const blob = await res.blob();
-    onFile(
-      new File([blob], "sample-kitchen.jpg", {
-        type: blob.type || "image/jpeg",
-      }),
-      true,
-    );
+  async function loadSampleKitchen(kitchen: SampleKitchen = sampleKitchens[0]) {
+    setLoadingSample(kitchen.id);
+    try {
+      const res = await fetch(kitchen.src);
+      if (!res.ok) throw new Error("Sample unavailable");
+      const blob = await res.blob();
+      onFile(
+        new File([blob], `sample-${kitchen.id}.jpg`, {
+          type: blob.type || "image/jpeg",
+        }),
+        kitchen.id,
+      );
+    } catch {
+      // Leave whatever photo was there; the visitor can pick another sample.
+    } finally {
+      setLoadingSample(null);
+    }
   }
 
   function startPath() {
@@ -257,7 +269,7 @@ export function VisualizerWizard({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={preview}
-                alt="Your kitchen"
+                alt={sample ? `Sample kitchen: ${sample.name}` : "Your kitchen"}
                 className="h-full min-h-[56vh] w-full object-cover"
               />
             ) : (
@@ -291,7 +303,7 @@ export function VisualizerWizard({
               </li>
               <li>Then pick one to three doors from a family.</li>
             </ul>
-            <div className="mt-8 flex flex-col gap-2">
+            <div className="mt-8">
               <Button
                 size="lg"
                 className="h-11 w-full px-6"
@@ -300,23 +312,67 @@ export function VisualizerWizard({
               >
                 Choose cabinet styles
               </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="lg"
-                className="h-11 px-6"
-                onClick={loadSampleKitchen}
-              >
-                {sample ? "Sample kitchen loaded" : "Try a sample kitchen"}
-              </Button>
             </div>
             {file ? (
-              <p className="mt-4 text-xs font-medium text-navy/45">
+              <p className="mt-3 text-xs font-medium text-navy/45">
                 {sample
-                  ? "Using a JSI sample photo — swap it anytime."
+                  ? `Using the ${sample.name} sample. Swap it anytime.`
                   : "Photo ready. Used only for this design."}
               </p>
             ) : null}
+            <div className="mt-7 border-t border-navy/8 pt-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-navy/50">
+                No photo handy? Try a sample kitchen
+              </p>
+              <ul className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-5 lg:grid-cols-3">
+                {sampleKitchens.map((kitchen) => {
+                  const on = kitchen.id === sampleId;
+                  return (
+                    <li key={kitchen.id}>
+                      <button
+                        type="button"
+                        aria-pressed={on}
+                        disabled={loadingSample !== null}
+                        onClick={() => loadSampleKitchen(kitchen)}
+                        className="group block w-full text-left focus-visible:outline-none"
+                      >
+                        <span
+                          className={cn(
+                            "relative block aspect-[4/3] overflow-hidden rounded-xl bg-stone ring-offset-2 ring-offset-white transition-[box-shadow,transform,opacity] duration-300 group-focus-visible:ring-2 group-focus-visible:ring-navy",
+                            on
+                              ? "ring-2 ring-navy"
+                              : "ring-1 ring-navy/10 group-hover:-translate-y-0.5 group-hover:ring-navy/30",
+                            loadingSample === kitchen.id && "animate-pulse",
+                            loadingSample !== null && loadingSample !== kitchen.id && "opacity-50",
+                          )}
+                        >
+                          <Image
+                            src={kitchen.src}
+                            alt=""
+                            fill
+                            sizes="(min-width: 1024px) 120px, 30vw"
+                            className="object-cover"
+                          />
+                          {on ? (
+                            <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-navy text-ivory">
+                              <Check className="size-3" strokeWidth={2.5} />
+                            </span>
+                          ) : null}
+                        </span>
+                        <span
+                          className={cn(
+                            "mt-1.5 block text-[11px] font-semibold leading-tight",
+                            on ? "text-navy" : "text-navy/60",
+                          )}
+                        >
+                          {kitchen.name}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </div>
         </div>
       ) : null}
