@@ -17,6 +17,7 @@ export default async function RepLoginPage(props: PageProps<"/rep/login">) {
   const query = await props.searchParams;
   const next = safeNextPath(first(query.next), "/rep");
   const idle = first(query.reason) === "idle";
+  const reconfirm = first(query.reason) === "confirm";
   const state = await getAuthState();
 
   if (state.status === "ok") {
@@ -79,6 +80,12 @@ export default async function RepLoginPage(props: PageProps<"/rep/login">) {
         <AuthNotice>
           Locked after {IDLE_LOCK_MINUTES} minutes without activity. Sign in to pick up where
           you left off.
+        </AuthNotice>
+      ) : null}
+      {reconfirm ? (
+        <AuthNotice>
+          For your security, setting a password needs a fresh code. Enter your email, leave
+          the password blank, and press Sign in.
         </AuthNotice>
       ) : null}
       {state.status === "unconfigured" ? (

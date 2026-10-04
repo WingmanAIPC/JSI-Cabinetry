@@ -6,3 +6,29 @@
 -- RPCs: start_visualizer_session, finalize_visualizer_session,
 --       get_visualizer_session, count_recent_visualizer_sessions
 -- storage buckets: catalog, gallery, visualizer
+
+-- Portal access (rep portal accounts)
+--
+-- Accounts are Supabase Auth users. A person's role lives in app_metadata,
+-- written only by the service role from /admin/access:
+--   jsi_role    "rep" | "manager"
+--   jsi_rep_id  the book a rep works (reps only)
+--   full_name   shown in their greeting
+-- Members of the admins table get manager access without a role of their own.
+--
+-- Nobody is given a password. On the portal's sign-in page a person enters
+-- their email, leaves the password blank, and is emailed a one-time code
+-- (Supabase "Reset Password" email). Entering it lets them choose a password.
+--
+-- One-time setup in the Supabase dashboard, required before that works:
+--   1. Authentication -> Emails -> Templates -> "Reset Password": include the
+--      code in the message, for example
+--        <p>Your JSI Rep Portal code is <strong>{{ .Token }}</strong></p>
+--      The default template only carries a link, which this flow does not use.
+--   2. Authentication -> Emails -> SMTP Settings: connect a real mail provider.
+--      Supabase's built-in sender is for testing: it is limited to a few
+--      messages an hour and delivers only to the project's own team members.
+--   3. Authentication -> Sign In / Providers -> Email: keep the one-time code
+--      at 6 digits and shorten its expiry (10 minutes is plenty). Leave
+--      "Allow new users to sign up" off.
+--   4. The server needs SUPABASE_SERVICE_ROLE_KEY to list and add people.

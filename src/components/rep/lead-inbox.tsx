@@ -98,7 +98,7 @@ function LeadCard({
             {dealerName ? `Auto-matched to ${dealerName}` : "No dealer matched this ZIP yet"}
           </span>
           {canManageSite ? (
-            <Link href="/admin" className="inline-flex items-center gap-1 font-semibold text-navy">
+            <Link href="/admin/leads" className="inline-flex items-center gap-1 font-semibold text-navy">
               Assign in site admin
               <ArrowRight className="size-3" aria-hidden />
             </Link>

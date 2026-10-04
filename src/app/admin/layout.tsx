@@ -1,14 +1,14 @@
-import { AdminNav } from "@/components/admin-nav";
+import type { Metadata } from "next";
+import { AdminShell } from "@/components/admin/shell";
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <div>
-      <AdminNav />
-      {children}
-    </div>
-  );
+export const metadata: Metadata = {
+  title: {
+    default: "Site Admin",
+    template: "%s — JSI Site Admin",
+  },
+  robots: { index: false, follow: false },
+};
+
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return <AdminShell>{children}</AdminShell>;
 }
