@@ -260,10 +260,15 @@
 
 /* Rep portal */
 
+:root {
+  --rep-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rep-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
 @keyframes rep-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -271,8 +276,158 @@
   }
 }
 
+@keyframes rep-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rep-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rep-slide-in {
+  from {
+    transform: translateX(-101%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes rep-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rep-ring {
+  from {
+    stroke-dashoffset: var(--ring-length);
+  }
+}
+
+@keyframes rep-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes rep-ping {
+  0% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+/* Screens arrive one card at a time. `--i` is the card's place in the queue.
+   Entrances fill backwards only, so a finished card is left with no transform. */
 .rep-rise {
-  animation: rep-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rep-rise 0.62s var(--rep-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 65ms);
+}
+
+.rep-stagger > * {
+  animation: rep-rise 0.62s var(--rep-ease) backwards;
+}
+
+.rep-stagger > :nth-child(2) {
+  animation-delay: 65ms;
+}
+
+.rep-stagger > :nth-child(3) {
+  animation-delay: 130ms;
+}
+
+.rep-stagger > :nth-child(4) {
+  animation-delay: 195ms;
+}
+
+.rep-stagger > :nth-child(5) {
+  animation-delay: 260ms;
+}
+
+.rep-stagger > :nth-child(n + 6) {
+  animation-delay: 325ms;
+}
+
+/* A nested queue animates its own children; placeholders don't animate at all. */
+.rep-stagger > .rep-stagger,
+.rep-stagger > [data-still] {
+  animation: none;
+}
+
+.rep-fade {
+  animation: rep-fade 0.5s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 65ms);
+}
+
+.rep-pop {
+  animation: rep-pop 0.55s var(--rep-spring) backwards;
+  animation-delay: calc(var(--i, 0) * 65ms);
+}
+
+/* Meters fill from the left and bars grow from the baseline once on arrival. */
+.rep-fill {
+  animation: rep-slide-in 1s var(--rep-ease) backwards;
+  animation-delay: var(--delay, 0.3s);
+}
+
+.rep-bar {
+  transform-origin: center bottom;
+  animation: rep-grow-y 0.75s var(--rep-ease) backwards;
+  animation-delay: calc(0.25s + var(--i, 0) * 32ms);
+}
+
+.rep-ring {
+  animation: rep-ring 1.2s var(--rep-ease) 0.25s backwards;
+}
+
+.rep-ping {
+  animation: rep-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Anything tappable gives a little under the thumb. */
+.rep-press {
+  transition:
+    transform 0.25s var(--rep-ease),
+    box-shadow 0.4s var(--rep-ease),
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+.rep-press:active {
+  transform: scale(0.97);
+}
+
+.rep-skeleton {
+  background: linear-gradient(
+    100deg,
+    rgba(11, 31, 58, 0.08) 30%,
+    rgba(11, 31, 58, 0.15) 50%,
+    rgba(11, 31, 58, 0.08) 70%
+  );
+  background-size: 200% 100%;
+  animation: rep-shimmer 1.5s linear infinite;
 }
 
 .rep-scroll-x {
@@ -295,8 +450,127 @@
   }
 }
 
+/* Welcome tour */
+
+@keyframes tour-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--tour-dir, 1) * 28px));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes tour-open {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tour-close {
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+
+@keyframes tour-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-46px) scale(1.25);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tour-glow {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes tour-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.tour-step {
+  animation: tour-in 0.5s var(--rep-ease) both;
+}
+
+.tour-panel[data-state="open"][data-animate="true"] {
+  animation: tour-open 0.45s var(--rep-ease) both;
+}
+
+.tour-panel[data-state="closed"] {
+  animation: tour-close 0.3s ease-in both;
+}
+
+.tour-backdrop[data-state="open"][data-animate="true"] {
+  animation: rep-fade 0.3s ease-out both;
+}
+
+.tour-backdrop[data-state="closed"] {
+  animation: rep-fade 0.3s ease-in reverse both;
+}
+
+.tour-drop {
+  animation: tour-drop 0.75s var(--rep-spring) 0.35s both;
+}
+
+.tour-glow {
+  animation: tour-glow 3.2s ease-in-out infinite;
+}
+
+.tour-progress {
+  transform-origin: left center;
+  animation: tour-progress 0.45s var(--rep-ease) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .rep-rise {
+  .rep-rise,
+  .rep-stagger > *,
+  .rep-fade,
+  .rep-pop,
+  .rep-fill,
+  .rep-bar,
+  .rep-ring,
+  .rep-ping,
+  .rep-skeleton,
+  .tour-step,
+  .tour-panel[data-state],
+  .tour-backdrop[data-state],
+  .tour-drop,
+  .tour-glow,
+  .tour-progress {
     animation: none;
+  }
+
+  .rep-press,
+  .rep-press:active {
+    transition: none;
+    transform: none;
   }
 }

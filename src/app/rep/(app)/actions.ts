@@ -7,6 +7,8 @@ import {
   assertLeadInScope,
   getViewer,
 } from "@/lib/rep/data";
+import { requireRep } from "@/lib/rep/session";
+import { markTourSeen } from "@/lib/rep/tour";
 import type { Claim, Stop, Visit } from "@/lib/rep/types";
 import { audit } from "@/lib/security/audit";
 import { rateLimit } from "@/lib/security/rate-limit";
@@ -182,4 +184,10 @@ export async function requestSample(input: {
       styleName: style.name,
     },
   };
+}
+
+// Records that the signed-in user has been through the welcome tour. It takes
+// no input: the only thing written is derived from the caller's own session.
+export async function finishTour(): Promise<void> {
+  await markTourSeen(await requireRep());
 }

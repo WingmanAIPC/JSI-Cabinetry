@@ -16,7 +16,10 @@ import type {
   Overview,
   Quote,
   Stop,
+  Team,
+  TeamRep,
   Toolkit,
+  TourFacts,
   Visit,
 } from "@/lib/rep/types";
 import { supabaseConfigured } from "@/lib/supabase/cookies";
@@ -383,6 +386,7 @@ function stopsFor(repIds: Set<string>, accounts: fx.FxAccount[], nowMinutes: num
         kind,
         purpose,
         done: hour * 60 + minute + minutes <= nowMinutes,
+        live: hour * 60 + minute <= nowMinutes && nowMinutes < hour * 60 + minute + minutes,
         phone: account.contact[2],
         repName: repOf(repId)?.name ?? "",
       };
@@ -390,8 +394,12 @@ function stopsFor(repIds: Set<string>, accounts: fx.FxAccount[], nowMinutes: num
     .sort((a, b) => a.time.localeCompare(b.time));
 }
 
-export async function getOverview(): Promise<Overview> {
+// Cached per request: the layout (for the welcome tour) and the home screen
+// both read it.
+export const getOverview = cache(async (): Promise<Overview> => {
   const s = await scoped();
+  const repNameOf = (accountId: string) =>
+    repOf(s.accounts.find((account) => account.id === accountId)?.repId ?? "")?.name ?? "";
   const now = easternParts();
   const leads = sampleLeads(s.territoryIds, () => "");
 
@@ -424,6 +432,7 @@ export async function getOverview(): Promise<Overview> {
           : `${order.id} is backordered`,
       detail: `${order.accountName} · ${order.project}`,
       href: "/rep/orders",
+      repName: repNameOf(order.accountId),
     });
   }
   for (const claim of openClaims.filter((item) => item.status === "New")) {
@@ -433,6 +442,7 @@ export async function getOverview(): Promise<Overview> {
       title: `${claim.kind} claim needs your sign-off`,
       detail: `${claim.accountName} · ${claim.item}`,
       href: "/rep/service",
+      repName: repNameOf(claim.accountId),
     });
   }
   for (const quote of openQuotes.filter((item) => item.expiresInDays <= 3)) {
@@ -442,6 +452,7 @@ export async function getOverview(): Promise<Overview> {
       title: `Quote ${quote.id} expires ${quote.expiresInDays <= 1 ? "tomorrow" : `in ${quote.expiresInDays} days`}`,
       detail: `${quote.accountName} · ${money(quote.value)}`,
       href: "/rep/pipeline",
+      repName: repNameOf(quote.accountId),
     });
   }
   const unrouted = leads.filter((lead) => lead.status === "New");
@@ -452,6 +463,7 @@ export async function getOverview(): Promise<Overview> {
       title: `${unrouted.length} new ${unrouted.length === 1 ? "lead" : "leads"} to route`,
       detail: unrouted.map((lead) => lead.place).join(" · "),
       href: "/rep/leads",
+      repName: "",
     });
   }
   for (const account of s.accounts.filter((item) => (item.lastVisitDays ?? 999) >= 45)) {
@@ -461,6 +473,7 @@ export async function getOverview(): Promise<Overview> {
       title: `${account.name} hasn't had a visit in ${account.lastVisitDays} days`,
       detail: `${account.city}, ${account.state}`,
       href: `/rep/accounts/${account.id}`,
+      repName: repOf(account.repId)?.name ?? "",
     });
   }
   const rank = { critical: 0, warn: 1, info: 2, good: 3, neutral: 4 };
@@ -523,10 +536,116 @@ export async function getOverview(): Promise<Overview> {
       oldestClaimDays: openClaims.reduce((max, claim) => Math.max(max, claim.ageDays), 0),
       newLeads: unrouted.length,
     },
+    dealers: s.accounts.length,
     stops: stopsFor(s.repIds, s.accounts, now.minutes),
-    alerts: alerts.slice(0, 7),
+    alerts: alerts.slice(0, 12),
     weeks,
     mix,
+  };
+});
+
+// The manager's roll-up, one row per rep. Reps never get this: a rep's
+// session resolves to null here, exactly as an out-of-territory account does.
+export async function getTeam(): Promise<Team | null> {
+  const s = await scoped();
+  if (s.session.role !== "manager") return null;
+  const now = easternParts();
+
+  const reps: TeamRep[] = s.reps.map((rep) => {
+    const accounts = s.accounts.filter((account) => account.repId === rep.id);
+    const ids = new Set(accounts.map((account) => account.id));
+    const territory = fx.territories.find((item) => item.id === rep.territoryId);
+    const run = accounts.reduce((sum, account) => sum + account.run, 0);
+    const plan = run / rep.pace;
+    const ytdSales = run * now.yearElapsed;
+    const open = s.quotes.filter((quote) => ids.has(quote.accountId) && OPEN_STAGES.has(quote.stage));
+    const held = s.orders.filter(
+      (order) =>
+        ids.has(order.accountId) && (order.status === "Backorder" || order.status === "Credit hold"),
+    );
+    const onHold = held.filter((order) => order.status === "Credit hold").length;
+    const newClaims = s.claims.filter((claim) => ids.has(claim.accountId) && claim.status === "New");
+    const atRisk = s.summaries.filter((item) => ids.has(item.id) && item.health === "At risk");
+    const overdue = accounts.filter((account) => (account.lastVisitDays ?? 999) >= 45);
+    const stops = stopsFor(new Set([rep.id]), s.accounts, now.minutes);
+
+    const flags: TeamRep["flags"] = [];
+    if (onHold) flags.push({ label: `${onHold} on credit hold`, tone: "critical" });
+    if (atRisk.length) {
+      flags.push({
+        label: `${atRisk.length} ${atRisk.length === 1 ? "account" : "accounts"} at risk`,
+        tone: "critical",
+      });
+    }
+    if (held.length - onHold) flags.push({ label: `${held.length - onHold} backordered`, tone: "warn" });
+    if (newClaims.length) {
+      flags.push({
+        label: `${newClaims.length} ${newClaims.length === 1 ? "claim" : "claims"} to sign off`,
+        tone: "warn",
+      });
+    }
+    if (overdue.length) flags.push({ label: `${overdue.length} overdue a visit`, tone: "info" });
+
+    return {
+      id: rep.id,
+      name: rep.name,
+      territory: territory?.name ?? "",
+      states: territory?.states ?? "",
+      dealers: accounts.length,
+      ytdSales: Math.round(ytdSales),
+      plan: Math.round(plan),
+      pct: plan ? (ytdSales / plan) * 100 : 0,
+      aheadPts: plan ? (ytdSales / plan - now.yearElapsed) * 100 : 0,
+      pipelineValue: open.reduce((sum, quote) => sum + quote.value, 0),
+      pipelineCount: open.length,
+      stopsDone: stops.filter((stop) => stop.done).length,
+      stopsTotal: stops.length,
+      flags,
+    };
+  });
+
+  reps.sort((a, b) => b.aheadPts - a.aheadPts);
+  return {
+    reps,
+    pacePct: now.yearElapsed * 100,
+    ahead: reps.filter((rep) => rep.aheadPts >= 0).length,
+    behind: reps.filter((rep) => rep.aheadPts < 0).length,
+  };
+}
+
+// Figures the welcome tour quotes back to the viewer. All of it is already
+// inside their scope; nothing here widens what a rep can see.
+export async function getTourFacts(): Promise<TourFacts> {
+  const [overview, viewer, team] = await Promise.all([getOverview(), getViewer(), getTeam()]);
+  const stop = overview.stops.find((item) => !item.done) ?? overview.stops[0] ?? null;
+  const alert = overview.alerts[0] ?? null;
+  return {
+    role: viewer.role,
+    firstName: viewer.name?.split(" ")[0] ?? null,
+    territory: viewer.territory,
+    dealers: overview.dealers,
+    reps: team?.reps.length ?? 1,
+    stop: stop
+      ? {
+          name: stop.accountName,
+          time: stop.time,
+          kind: stop.kind,
+          state: stop.done ? "done" : stop.live ? "now" : "next",
+        }
+      : null,
+    stopsTotal: overview.stops.length,
+    alert: alert ? { title: alert.title, detail: alert.detail, tone: alert.tone } : null,
+    alerts: overview.alerts.length,
+    pipelineValue: overview.kpis.pipelineValue,
+    pipelineCount: overview.kpis.pipelineCount,
+    ordersInFlight: overview.kpis.ordersInFlight,
+    ordersBlocked: overview.kpis.ordersBlocked,
+    team: (team?.reps ?? []).slice(0, 4).map((rep) => ({
+      name: rep.name,
+      territory: rep.territory,
+      pct: rep.pct,
+      aheadPts: rep.aheadPts,
+    })),
   };
 }
 

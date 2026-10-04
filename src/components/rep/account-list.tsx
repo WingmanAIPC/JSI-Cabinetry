@@ -25,17 +25,30 @@ const filters = [
 export function AccountList({
   accounts,
   showRep,
+  initialRep = null,
 }: {
   accounts: AccountSummary[];
   showRep: boolean;
+  /** A rep's name to start narrowed to. Managers only. */
+  initialRep?: string | null;
 }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
+  const [rep, setRep] = useState<string | null>(initialRep);
+
+  const reps = useMemo(
+    () => (showRep ? [...new Set(accounts.map((account) => account.repName))].sort() : []),
+    [accounts, showRep],
+  );
+  const book = useMemo(
+    () => (rep ? accounts.filter((account) => account.repName === rep) : accounts),
+    [accounts, rep],
+  );
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     const test = filters.find((item) => item.id === filter)?.test ?? (() => true);
-    return accounts.filter(
+    return book.filter(
       (account) =>
         test(account) &&
         (!needle ||
@@ -43,7 +56,7 @@ export function AccountList({
             .toLowerCase()
             .includes(needle)),
     );
-  }, [accounts, filter, query]);
+  }, [book, filter, query]);
 
   return (
     <div>
@@ -61,6 +74,25 @@ export function AccountList({
           className={cn(fieldClass, "rounded-full pl-11")}
         />
       </div>
+      {reps.length > 1 ? (
+        <div
+          role="group"
+          aria-label="Rep"
+          className="rep-scroll-x -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+        >
+          {[null, ...reps].map((name) => (
+            <button
+              key={name ?? "all"}
+              type="button"
+              aria-pressed={rep === name}
+              onClick={() => setRep(name)}
+              className={cn(chipClass, "rep-press", chipState(rep === name))}
+            >
+              {name ?? "All reps"}
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="rep-scroll-x -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         {filters.map((item) => (
           <button
@@ -71,16 +103,17 @@ export function AccountList({
             className={cn(chipClass, chipState(filter === item.id))}
           >
             {item.label}
-            <span className="text-[11px] opacity-60">{accounts.filter(item.test).length}</span>
+            <span className="text-[11px] opacity-60">{book.filter(item.test).length}</span>
           </button>
         ))}
       </div>
 
       <ul className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
-        {visible.map((account) => (
+        {visible.map((account, index) => (
           <li
             key={account.id}
-            className="rounded-3xl border border-navy/[0.07] bg-card shadow-[0_1px_2px_rgba(11,31,58,0.04),0_16px_36px_-20px_rgba(11,31,58,0.2)]"
+            style={{ "--i": Math.min(index, 8) } as React.CSSProperties}
+            className="rep-rise rounded-3xl border border-navy/[0.07] bg-card shadow-[0_1px_2px_rgba(11,31,58,0.04),0_16px_36px_-20px_rgba(11,31,58,0.2)]"
           >
             <Link
               href={`/rep/accounts/${account.id}`}
